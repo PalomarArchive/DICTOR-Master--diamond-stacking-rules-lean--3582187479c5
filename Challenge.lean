@@ -1,0 +1,293 @@
+module
+
+public import Mathlib
+
+@[expose] public section
+
+/-!
+# The Hägg count rule, the neighbour rule and the cell-contact rule for the c/h stackings (statements)
+
+Statement surface: definitions and theorem statements only, every proof `sorry`; the proofs are in `Solution.lean` (the library
+modules `HaggCount`, `CellContact`, `CellContactLaw`, `StackingGeometry`, `CellTouch`, `NeighbourRule`). The definitions are
+copied unchanged from the library, in the same namespaces (`ShellLayer` and `seen`: from `Solution.lean`).
+
+With Claude (Anthropic).
+-/
+
+open Finset
+open scoped Pointwise
+
+namespace HaggCount
+
+section Mink
+
+variable {G : Type*} [AddCommGroup G] [DecidableEq G]
+
+/-- The Minkowski sum of `n` copies of `A` (`{0}` for `n = 0`). -/
+def mink (A : Finset G) : ℕ → Finset G
+  | 0 => 0
+  | n + 1 => mink A n + A
+
+/-- `p` copies of `A` plus `q` copies of `B`. -/
+def S (A B : Finset G) (p q : ℕ) : Finset G := mink A p + mink B q
+
+end Mink
+
+/-- The three slanted bond displacements `d₁, d₂, d₃` (`d₁ + d₂ + d₃ = 0`), in the basis `d₁, d₂`. -/
+def Tri : Finset (ℤ × ℤ) := {(1, 0), (0, 1), (-1, -1)}
+
+/-- The opposite triangle `{-d₁, -d₂, -d₃}`. -/
+def negTri : Finset (ℤ × ℤ) := {(-1, 0), (0, -1), (1, 1)}
+
+/-- A slanted back-and-forth: the seven-point hexagon. -/
+def Hx : Finset (ℤ × ℤ) := Tri + negTri
+
+/-- The number of signs `v` among the first `k` slanted crossings going up. -/
+def cU (σ : ℤ → Bool) (v : Bool) (k : ℕ) : ℕ := ∑ i ∈ range k, if σ (2 * (i : ℤ) + 1) = v then 1 else 0
+
+/-- The number of signs `v` among the first `k` slanted crossings going down. -/
+def cD (σ : ℤ → Bool) (v : Bool) (k : ℕ) : ℕ := ∑ i ∈ range k, if σ (-(2 * (i : ℤ) + 1)) = v then 1 else 0
+
+/-- `F(k)`: the product of the Hägg count of the first `k` slanted crossings going up. -/
+def Fu (σ : ℤ → Bool) (k : ℕ) : ℕ := cU σ true k * cU σ false k
+
+/-- `G(k)`: the product of the Hägg count of the first `k` slanted crossings going down. -/
+def Fd (σ : ℤ → Bool) (k : ℕ) : ℕ := cD σ true k * cD σ false k
+
+/-- The running sum `wₖ` of the first `k` Hägg signs going up (`+1` for `+`, `-1` for `-`). -/
+def wU (σ : ℤ → Bool) (k : ℕ) : ℤ := ∑ i ∈ range k, if σ (2 * (i : ℤ) + 1) = true then 1 else -1
+
+/-- The running sum `vₖ` of the first `k` Hägg signs going down. -/
+def wD (σ : ℤ → Bool) (k : ℕ) : ℤ := ∑ i ∈ range k, if σ (-(2 * (i : ℤ) + 1)) = true then 1 else -1
+
+/-- The number of slanted layers of bonds `j` with `lo ≤ j < hi` (`j` odd) of Hägg sign `v`. -/
+def cnt (σ : ℤ → Bool) (v : Bool) (lo hi : ℤ) : ℕ :=
+  ((Finset.Ico lo hi).filter (fun j => j % 2 = 1 ∧ σ j = v)).card
+
+/-- The slanted crossings between `t0` and `t` that add `Tri`, in the direction from `t0` to `t`: the `+` layers going up,
+the `-` layers going down. -/
+def cntA (σ : ℤ → Bool) (t0 t : ℤ) : ℕ := cnt σ true t0 t + cnt σ false t t0
+
+/-- The slanted crossings between `t0` and `t` that add `negTri`. -/
+def cntB (σ : ℤ → Bool) (t0 t : ℤ) : ℕ := cnt σ false t0 t + cnt σ true t t0
+
+end HaggCount
+
+namespace CellContact
+
+open HaggCount
+
+/-- The kind `(upA s, upB s)` of the slanted bonds of Hägg sign `s`, going up: `(1, 0)` (the set `Tri`) for `+`. -/
+def upA (s : Bool) : ℕ := if s then 1 else 0
+
+/-- See `upA`: `(0, 1)` (the set `negTri`) for `−`. -/
+def upB (s : Bool) : ℕ := if s then 0 else 1
+
+/-- The steps of the cell-contact network that leave the layer (bilayer `k`: lower atoms in layer `2k`, upper atoms in layer
+`2k + 1`; `e k` the Hägg sign between layers `2k + 1` and `2k + 2`; letter `k` is c when `e k = e (k - 1)`, h otherwise). -/
+inductive Bond (e : ℤ → Bool) : ℤ → ℤ → ℕ → ℕ → Prop
+  | vertUp (k : ℤ) : Bond e (2 * k) (2 * k + 1) 0 0
+  | vertDn (k : ℤ) : Bond e (2 * k + 1) (2 * k) 0 0
+  | bondUp (k : ℤ) : Bond e (2 * k + 1) (2 * k + 2) (upA (e k)) (upB (e k))
+  | bondDn (k : ℤ) : Bond e (2 * k + 2) (2 * k + 1) (upB (e k)) (upA (e k))
+  | cLowUp (k : ℤ) (h : e k = e (k - 1)) : Bond e (2 * k) (2 * k + 2) (upA (e k)) (upB (e k))
+  | cLowDn (k : ℤ) (h : e k = e (k - 1)) : Bond e (2 * k + 2) (2 * k) (upB (e k)) (upA (e k))
+  | cUppUp (k : ℤ) (h : e k = e (k - 1)) : Bond e (2 * k - 1) (2 * k + 1) (upA (e k)) (upB (e k))
+  | cUppDn (k : ℤ) (h : e k = e (k - 1)) : Bond e (2 * k + 1) (2 * k - 1) (upB (e k)) (upA (e k))
+  | hUp (k : ℤ) (h : e k ≠ e (k - 1)) : Bond e (2 * k - 1) (2 * k + 2) 0 0
+  | hDn (k : ℤ) (h : e k ≠ e (k - 1)) : Bond e (2 * k + 2) (2 * k - 1) 0 0
+
+/-- Walks in the cell-contact network: `Walk e t0 n t x` is a walk of `n` steps from the atom at `0` of layer `t0` to the atom
+at `x` of layer `t`. In the layer a step goes to one of the six neighbours (the non-zero elements of `Hx`). -/
+inductive Walk (e : ℤ → Bool) (t0 : ℤ) : ℕ → ℤ → ℤ × ℤ → Prop
+  | zero : Walk e t0 0 t0 0
+  | layer {n : ℕ} {t : ℤ} {x y : ℤ × ℤ} : Walk e t0 n t x → y ∈ Hx → y ≠ 0 → Walk e t0 (n + 1) t (x + y)
+  | bond {n : ℕ} {t t' : ℤ} {a b : ℕ} {x y : ℤ × ℤ} :
+      Walk e t0 n t x → Bond e t t' a b → y ∈ S Tri negTri a b → Walk e t0 (n + 1) t' (x + y)
+
+/-- The atom at `x` of layer `t` is within `n` steps of the atom at `0` of layer `t0`. -/
+def Within (e : ℤ → Bool) (t0 : ℤ) (n : ℕ) (t : ℤ) (x : ℤ × ℤ) : Prop := ∃ m, m ≤ n ∧ Walk e t0 m t x
+
+/-- The Hägg sign as `±1`. -/
+def sgn (s : Bool) : ℤ := if s then 1 else -1
+
+/-- The running sum of the Hägg signs: `hagg e k` is the signed number of slanted crossings from bilayer `0` to bilayer `k`. -/
+def hagg (e : ℤ → Bool) (k : ℤ) : ℤ :=
+  if 0 ≤ k then ∑ i ∈ range k.toNat, sgn (e i) else -∑ i ∈ range (-k).toNat, sgn (e (-1 - i))
+
+/-- The potential of layer `t`: the signed number of slanted crossings (lower and upper atoms of a bilayer: the same). -/
+def w (e : ℤ → Bool) (t : ℤ) : ℤ := hagg e (t / 2)
+
+/-- The atoms of a stacking: the atom at `x` of layer `t` is the pair `(t, x)`. `Ball e t0 n`: the atoms within `n` contact
+steps of the atom at `0` of layer `t0`. -/
+def Ball (e : ℤ → Bool) (t0 : ℤ) (n : ℕ) : Set (ℤ × ℤ × ℤ) := {a | Within e t0 n a.1 a.2}
+
+/-- The 3 sigma law with the two numbers under `∃`: for every stacking, start and layer there are `d` and `κ` such that
+the layer is reached exactly from step `d` on, and from then on the atoms within `n` steps are the hexagon of size `2n - κ`. -/
+theorem three_sigma_layer (e : ℤ → Bool) (t0 t : ℤ) :
+    ∃ d κ : ℕ, ∀ n : ℕ,
+      (n < d → ∀ x, ¬ Within e t0 n t x) ∧
+      (d ≤ n → ∃ p q, p + q + κ = 2 * n ∧ (p : ℤ) - q = w e t - w e t0 ∧
+        {x | Within e t0 n t x} = ↑(S Tri negTri p q) ∧
+        Set.ncard {x | Within e t0 n t x} = (p + q + 1) * (p + q + 2) / 2 + p * q) := by
+  sorry
+
+end CellContact
+
+namespace StackingGeometry
+
+open HaggCount
+
+/-- The Hägg sign of the slanted layer of bonds above the odd layer `t`, as `HaggCount` reads it: `e (t / 2)`. -/
+def sig (e : ℤ → Bool) : ℤ → Bool := fun t => e (t / 2)
+
+/-- The height of layer `t` (unit: a third of the bond length): `4k` for the lower atoms of bilayer `k` (`t = 2k`), `4k + 3`
+for the upper atoms (`t = 2k + 1`). -/
+def height (t : ℤ) : ℤ := 4 * (t / 2) + 3 * (t % 2)
+
+/-- `(t, (u, v))` is an atom of the stacking `e`: `u + v ≡ w(t)` modulo 3. -/
+def IsAtom (e : ℤ → Bool) (a : ℤ × ℤ × ℤ) : Prop := (3 : ℤ) ∣ a.2.1 + a.2.2 - CellContact.w e a.1
+
+/-- The squared distance of two points, an integer: `8 (Δu² - Δu Δv + Δv²) + Δheight²`. -/
+def Q (a a' : ℤ × ℤ × ℤ) : ℤ :=
+  8 * ((a'.2.1 - a.2.1) ^ 2 - (a'.2.1 - a.2.1) * (a'.2.2 - a.2.2) + (a'.2.2 - a.2.2) ^ 2) +
+    (height a'.1 - height a.1) ^ 2
+
+/-- The point of space of `(t, (u, v))`: `(√2 (2u - v), √6 v, height t)`. -/
+noncomputable def pos (a : ℤ × ℤ × ℤ) : EuclideanSpace ℝ (Fin 3) :=
+  !₂[Real.sqrt 2 * (2 * (a.2.1 : ℝ) - a.2.2), Real.sqrt 6 * (a.2.2 : ℝ), (height a.1 : ℝ)]
+
+/-- Walks along bonds: `GWalk e a0 n a` is a walk of `n` steps from the atom `a0` to the atom `a`, every step between two
+atoms at distance `3` (squared distance `9`). -/
+inductive GWalk (e : ℤ → Bool) (a0 : ℤ × ℤ × ℤ) : ℕ → ℤ × ℤ × ℤ → Prop
+  | zero : GWalk e a0 0 a0
+  | step {n : ℕ} {a a' : ℤ × ℤ × ℤ} : GWalk e a0 n a → IsAtom e a' → Q a a' = 9 → GWalk e a0 (n + 1) a'
+
+/-- The atoms at bond distance exactly `n` from the atom `a0`: reached by a walk of `n` steps along bonds and by no shorter
+walk. -/
+def Shell (e : ℤ → Bool) (a0 : ℤ × ℤ × ℤ) (n : ℕ) : Set (ℤ × ℤ × ℤ) :=
+  {a | GWalk e a0 n a ∧ ∀ j < n, ¬ GWalk e a0 j a}
+
+/-- Cubic diamond: every Hägg sign `+`. -/
+def cubic : ℤ → Bool := fun _ => true
+
+/-- The atoms of layer `t` at bond distance exactly `n` from the atom `a0`. -/
+def ShellLayer (e : ℤ → Bool) (a0 : ℤ × ℤ × ℤ) (n : ℕ) (t : ℤ) : Set (ℤ × ℤ × ℤ) := {a | a ∈ Shell e a0 n ∧ a.1 = t}
+
+/-- The Hägg signs as seen from the bilayer of the atom `a0`: the sign sequence renumbered so that `a0` lies in layer `0`
+(a lower atom) or layer `1` (an upper atom). -/
+def seen (e : ℤ → Bool) (a0 : ℤ × ℤ × ℤ) : ℤ → Bool := fun t => sig e (t + 2 * (a0.1 / 2))
+
+/-- The squared distance of two points is `Q`. -/
+theorem dist_sq (a a' : ℤ × ℤ × ℤ) : dist (pos a) (pos a') ^ 2 = (Q a a' : ℝ) := by
+  sorry
+
+/-- Two different atoms are at distance at least `3`, the bond length. -/
+theorem three_le_dist (e : ℤ → Bool) {a a' : ℤ × ℤ × ℤ} (ha : IsAtom e a) (ha' : IsAtom e a') (hne : a ≠ a') :
+    3 ≤ dist (pos a) (pos a') := by
+  sorry
+
+/-- **Theorem 1 (the Hägg count rule), for the points, no atoms**: no atom of layer `t` is at bond distance `n` from `a0`
+unless `|t - t0| ≤ n` and `n - |t - t0|` is even (`t0` the layer of `a0`). -/
+theorem layer_none (e : ℤ → Bool) {a0 : ℤ × ℤ × ℤ} (ha0 : IsAtom e a0) (n : ℕ) (t : ℤ)
+    (h : ¬((t - a0.1).natAbs ≤ n ∧ (n + (t - a0.1).natAbs) % 2 = 0)) : ShellLayer e a0 n t = ∅ := by
+  sorry
+
+/-- **Theorem 1, for the points, the first distance**: at `n = |t - t0|` the atoms of layer `t` number `T_{s+1} + ab`,
+`{a, b}` the Hägg count of the slanted crossings between the two layers, `s = a + b`. -/
+theorem layer_first (e : ℤ → Bool) {a0 : ℤ × ℤ × ℤ} (ha0 : IsAtom e a0) (t : ℤ) :
+    (ShellLayer e a0 (t - a0.1).natAbs t).ncard =
+      (cntA (sig e) a0.1 t + cntB (sig e) a0.1 t + 1) * (cntA (sig e) a0.1 t + cntB (sig e) a0.1 t + 2) / 2 +
+        cntA (sig e) a0.1 t * cntB (sig e) a0.1 t := by
+  sorry
+
+/-- **Theorem 1, for the points, later distances**: at `n = |t - t0| + 2m`, `m ≥ 1`, they number `3 (s + 2m)`. -/
+theorem layer_later (e : ℤ → Bool) {a0 : ℤ × ℤ × ℤ} (ha0 : IsAtom e a0) (t : ℤ) (m : ℕ) :
+    (ShellLayer e a0 ((t - a0.1).natAbs + 2 * (m + 1)) t).ncard =
+      3 * (cntA (sig e) a0.1 t + cntB (sig e) a0.1 t + 2 * (m + 1)) := by
+  sorry
+
+/-- **The Corollary (the count of an atom), a lower atom of any layer**: the count at bond distance `n` is the count of the
+atom of the same layer in cubic diamond plus the products of the Hägg counts of the first slanted crossings up and down,
+read from the atom (`seen`). -/
+theorem coordination_lower_any (e : ℤ → Bool) {a0 : ℤ × ℤ × ℤ} (ha0 : IsAtom e a0) (h0 : a0.1 % 2 = 0)
+    {b0 : ℤ × ℤ × ℤ} (hb0 : IsAtom cubic b0) (g0 : b0.1 = a0.1) (n : ℕ) :
+    (Shell e a0 n).ncard = (Shell cubic b0 n).ncard + Fu (seen e a0) (n / 2) + Fd (seen e a0) ((n + 1) / 2) := by
+  sorry
+
+/-- **The Corollary, an upper atom of any layer**. -/
+theorem coordination_upper_any (e : ℤ → Bool) {a0 : ℤ × ℤ × ℤ} (ha0 : IsAtom e a0) (h0 : a0.1 % 2 = 1)
+    {b0 : ℤ × ℤ × ℤ} (hb0 : IsAtom cubic b0) (g0 : b0.1 = a0.1) (n : ℕ) :
+    (Shell e a0 n).ncard = (Shell cubic b0 n).ncard + Fu (seen e a0) ((n + 1) / 2) + Fd (seen e a0) (n / 2) := by
+  sorry
+
+/-- **Theorem 2, two lower atoms of any layers and stackings**: the same number of atoms at every bond distance if and only if
+the running sums of the Hägg signs read from the two atoms agree up to sign, going up and going down. -/
+theorem equal_counts_lower_any (e e' : ℤ → Bool) {a0 a0' : ℤ × ℤ × ℤ} (ha0 : IsAtom e a0) (ha0' : IsAtom e' a0')
+    (h0 : a0.1 % 2 = 0) (h0' : a0'.1 % 2 = 0) :
+    (∀ n, (Shell e a0 n).ncard = (Shell e' a0' n).ncard) ↔
+      (∀ k, (wU (seen e a0) k).natAbs = (wU (seen e' a0') k).natAbs) ∧
+        (∀ k, (wD (seen e a0) k).natAbs = (wD (seen e' a0') k).natAbs) := by
+  sorry
+
+/-- **Theorem 2, two upper atoms of any layers and stackings**. -/
+theorem equal_counts_upper_any (e e' : ℤ → Bool) {a0 a0' : ℤ × ℤ × ℤ} (ha0 : IsAtom e a0) (ha0' : IsAtom e' a0')
+    (h0 : a0.1 % 2 = 1) (h0' : a0'.1 % 2 = 1) :
+    (∀ n, (Shell e a0 n).ncard = (Shell e' a0' n).ncard) ↔
+      (∀ k, (wU (seen e a0) k).natAbs = (wU (seen e' a0') k).natAbs) ∧
+        (∀ k, (wD (seen e a0) k).natAbs = (wD (seen e' a0') k).natAbs) := by
+  sorry
+
+/-- **Theorem 2, a lower and an upper atom**: up and down exchanged. -/
+theorem equal_counts_opposite_any (e e' : ℤ → Bool) {a0 a0' : ℤ × ℤ × ℤ} (ha0 : IsAtom e a0) (ha0' : IsAtom e' a0')
+    (h0 : a0.1 % 2 = 0) (h0' : a0'.1 % 2 = 1) :
+    (∀ n, (Shell e a0 n).ncard = (Shell e' a0' n).ncard) ↔
+      (∀ k, (wU (seen e a0) k).natAbs = (wD (seen e' a0') k).natAbs) ∧
+        (∀ k, (wD (seen e a0) k).natAbs = (wU (seen e' a0') k).natAbs) := by
+  sorry
+
+end StackingGeometry
+
+namespace StackingGeometry
+
+open HaggCount CellContact
+
+/-- The cells of the atoms `a`, `a'` touch: the atoms are different atoms of the stacking and some point is equally far from
+both and strictly farther from every other atom. -/
+def CellsTouch (e : ℤ → Bool) (a a' : ℤ × ℤ × ℤ) : Prop :=
+  IsAtom e a ∧ IsAtom e a' ∧ a ≠ a' ∧
+    ∃ p : EuclideanSpace ℝ (Fin 3), dist p (pos a) = dist p (pos a') ∧
+      ∀ b, IsAtom e b → b ≠ a → b ≠ a' → dist p (pos a) < dist p (pos b)
+
+/-- A step of the network of `CellContact` between two points in coordinates: to one of the six neighbours in the layer, or
+along a bond of the network of kind `(p, q)` by an element of `S Tri negTri p q`. -/
+def ContactStep (e : ℤ → Bool) (a a' : ℤ × ℤ × ℤ) : Prop :=
+  (a'.1 = a.1 ∧ a'.2 - a.2 ∈ Hx ∧ a'.2 - a.2 ≠ 0) ∨
+    ∃ p q, Bond e a.1 a'.1 p q ∧ a'.2 - a.2 ∈ S Tri negTri p q
+
+/-- **The neighbour rule** (Theorem 3 of the rule paper), as a proposition: from every atom of the stacking, the cells touch
+exactly along the steps of the network. Proved for every `e` in `NeighbourRule.Rule` (`StackingGeometry.neighbour_rule`). -/
+def NeighbourRule (e : ℤ → Bool) : Prop :=
+  ∀ a a', IsAtom e a → (CellsTouch e a a' ↔ ContactStep e a a')
+
+/-- Walks from cell to touching cell: `CWalk e a0 n a` is a walk of `n` steps from the atom `a0` to the atom `a`, the cells of
+consecutive atoms touching. -/
+inductive CWalk (e : ℤ → Bool) (a0 : ℤ × ℤ × ℤ) : ℕ → ℤ × ℤ × ℤ → Prop
+  | zero : CWalk e a0 0 a0
+  | step {n : ℕ} {a a' : ℤ × ℤ × ℤ} : CWalk e a0 n a → CellsTouch e a a' → CWalk e a0 (n + 1) a'
+
+/-- The atoms within `n` steps from cell to touching cell of the atom `a0`. -/
+def TouchBall (e : ℤ → Bool) (a0 : ℤ × ℤ × ℤ) (n : ℕ) : Set (ℤ × ℤ × ℤ) := {a | ∃ m, m ≤ n ∧ CWalk e a0 m a}
+
+/-- **The neighbour rule**, for every stacking: from every atom, the cells touch exactly along the steps of the network. -/
+theorem neighbour_rule (e : ℤ → Bool) : NeighbourRule e := by
+  sorry
+
+/-- **The cell-contact ball, in every stacking**: the atoms within `n` steps from cell to touching cell of an atom `a0` are the
+atoms of `CellContact.Ball` (the walks of the cell-contact network), moved to `a0`. With `CellContact.three_sigma_layer`
+this gives their number. -/
+theorem touch_ball_all (e : ℤ → Bool) {a0 : ℤ × ℤ × ℤ} (ha0 : IsAtom e a0) (n : ℕ) :
+    TouchBall e a0 n = (fun b : ℤ × ℤ × ℤ => (b.1, a0.2 + b.2)) '' Ball e a0.1 n := by
+  sorry
+
+end StackingGeometry

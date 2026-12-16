@@ -1,0 +1,26 @@
+{
+  "challenge_module": "Challenge",
+  "solution_module": "Solution",
+  "theorem_names": [
+    "CellContact.three_sigma_layer",
+    "StackingGeometry.dist_sq",
+    "StackingGeometry.three_le_dist",
+    "StackingGeometry.layer_none",
+    "StackingGeometry.layer_first",
+    "StackingGeometry.layer_later",
+    "StackingGeometry.coordination_lower_any",
+    "StackingGeometry.coordination_upper_any",
+    "StackingGeometry.equal_counts_lower_any",
+    "StackingGeometry.equal_counts_upper_any",
+    "StackingGeometry.equal_counts_opposite_any",
+    "StackingGeometry.neighbour_rule",
+    "StackingGeometry.touch_ball_all"
+  ],
+  "definition_names": [],
+  "permitted_axioms": [
+    "propext",
+    "Quot.sound",
+    "Classical.choice"
+  ],
+  "enable_nanoda": true
+}

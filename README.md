@@ -1,0 +1,66 @@
+# The Hägg Count Rule, the Neighbour Rule and the Cell-Contact Rule for the c/h Stackings, in Lean
+
+A Lean 4 / Mathlib formalisation of **Theorems 1 to 4 and the Corollary of DICTO's rule paper** on the tetrahedral (diamond-type)
+c/h stackings (SOURCE DOI: to be filled in when the paper is released; see `formalization.yaml`).
+
+Author and maintainer: DICTO. The Lean code was written with an AI agent (Claude Code); see `formalization.yaml`, section
+`automation`.
+
+## The result
+
+A c/h stacking is given by a sign sequence `e : ℤ → Bool`, infinite in both directions (the Hägg signs of the slanted bonds).
+Its atoms are explicit points of space (`StackingGeometry.pos`); two different atoms are at least the bond length `3` apart
+(`three_le_dist`), and the integer form `Q` used by the walks is the squared distance (`dist_sq`).
+
+* **Theorem 1, the Hägg count rule** (`layer_none`, `layer_first`, `layer_later`). The atoms of layer `t` at bond distance
+  exactly `n` from an atom of layer `t0`: none unless `n = |t - t0| + 2m`; `T_{s+1} + ab` at `m = 0` and `3 (s + 2m)` at
+  `m ≥ 1`, where `{a, b}` is the Hägg count (numbers of `+` and `−` slanted crossings between the two layers), `s = a + b`.
+* **Corollary** (`coordination_lower_any`, `coordination_upper_any`). The count of an atom is cubic diamond's plus the products of
+  the Hägg counts up and down.
+* **Theorem 2** (`equal_counts_lower_any`, `equal_counts_upper_any`, `equal_counts_opposite_any`). Two atoms count alike at every
+  distance if and only if their running Hägg sums, read from each atom (`seen`), agree up to sign (up and down exchanged for
+  a lower and an upper atom). Both hold for atoms of every layer.
+* **Theorem 3, the neighbour rule** (`neighbour_rule`). In every stacking the Voronoi cells of two atoms touch (some point is
+  equally far from both and strictly farther from every other atom; this is the definition used) exactly along the steps of the cell-contact network
+  (`ContactStep`: the six neighbours in the layer, or a `Bond` of the network).
+* **Theorem 4, the cell-contact rule** (`three_sigma_layer`, `touch_ball_all`). In every stacking, for every start and layer
+  `t` there are `d`, `κ` such that layer `t` is reached exactly from step `d` on, and from then on its atoms within `n` steps
+  are the hexagon `S Tri negTri p q` with `p + q = 2n − κ`, `p − q = w(t) − w(t0)`, of size `T_{p+q+1} + pq` (the 3σ law);
+  and the atoms within `n` steps from cell to touching cell of space are exactly these.
+
+## Correspondence with the paper
+
+| Rule paper | Lean (`Challenge.lean`) |
+|---|---|
+| Theorem 1 | `StackingGeometry.layer_none`, `layer_first`, `layer_later` |
+| Corollary | `StackingGeometry.coordination_lower_any`, `coordination_upper_any` |
+| Theorem 2 | `StackingGeometry.equal_counts_lower_any`, `equal_counts_upper_any`, `equal_counts_opposite_any` |
+| The atoms in space | `StackingGeometry.dist_sq`, `three_le_dist` |
+| Theorem 3 | `StackingGeometry.neighbour_rule` |
+| Theorem 4 | `CellContact.three_sigma_layer`, `StackingGeometry.touch_ball_all` |
+
+Not formalised as separate statements: the numbers of neighbours (16, 14, 13 or 11) and their dependence on three letters
+in Theorem 3 (they are read off the constructors of `Bond`); the summed count of Theorem 4 over the layers (in the library:
+`CellContact.ball_count`, not part of this entry); Proposition 5.
+
+## Proof account
+
+Library modules (all in this repository): `HaggCount` (Minkowski sums of triangles, the hexagon count, walks in a layered
+network, Theorems 1, 2 and the Corollary for the network), `StackingGeometry` (the atoms as points; bonds are the pairs at
+least distance; the counts carried to space), `CellContact` and `CellContactLaw` (the cell-contact network, its walk sets and
+the 3σ law with a certificate built for every stacking), `CellTouch` (cells that touch; the neighbour rule as a proposition;
+under it the walks from cell to touching cell are the network's), `NeighbourRule` (the proof of the neighbour rule: every
+point of space is within squared distance `41/4` of an atom, so only atoms at squared distance at most `41` can share a face;
+these lie in six layers fixed by three signs, which leaves sixteen local cases, each decided by explicit witness points and
+Farkas refutations on at most three places, checked by `norm_num` and `linarith`; the case files are written by `scripts/nr_cert.py`). `Challenge.lean` copies the
+library definitions unchanged in the same namespaces; `Solution.lean` imports the library and adds `ShellLayer`, `seen`, the
+three `layer_*` theorems, the `*_any` theorems (renumbering the bilayers, `total_shift`) and `touch_ball_all`.
+
+## Checking
+
+`lake build`, then `scripts/verify-comparator.sh` (Lean's kernel and the toolchain's independent kernels NanoDa and con-ron).
+Axioms: `propext`, `Classical.choice`, `Quot.sound` only; no `sorry`, `native_decide` or `decide` in the proofs.
+
+## Licence
+
+Apache-2.0 (code); the paper is CC BY-SA 4.0.
