@@ -61,6 +61,8 @@ three `layer_*` theorems, the `*_any` theorems (renumbering the bilayers, `total
 `lake build`, then `scripts/verify-comparator.sh` (Lean's kernel and the toolchain's independent kernels NanoDa and con-ron).
 Axioms: `propext`, `Classical.choice`, `Quot.sound` only; no `sorry`, `native_decide` or `decide` in the proofs.
 
+Submission, when the author decides: <https://submit.palomar-registry.org/>.
+
 ## Licence
 
 Apache-2.0 (code); the paper is CC BY-SA 4.0.
