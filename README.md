@@ -12,7 +12,7 @@ A c/h stacking is given by a sign sequence `e : ℤ → Bool`, infinite in both 
 Its atoms are explicit points of space (`StackingGeometry.pos`); two different atoms are at least the bond length `3` apart
 (`three_le_dist`), and the integer form `Q` used by the walks is the squared distance (`dist_sq`).
 
-* **Theorem 1, the counting rule** (`layer_none`, `layer_first`, `layer_later`). The atoms of layer `t` at bond distance
+* **Theorem 1, the Hägg sum rule** (`layer_none`, `layer_first`, `layer_later`). The atoms of layer `t` at bond distance
   exactly `n` from an atom of layer `t0`: none unless `n = |t - t0| + 2m`; `T_{s+1} + ab` at `m = 0` and `3 (s + 2m)` at
   `m ≥ 1`, where `a`, `b` are the numbers of `+` and `−` slanted crossings between the two layers (their Hägg sum is `|a − b|`), `s = a + b`.
 * **Corollary** (`coordination_lower_any`, `coordination_upper_any`). The count of an atom is cubic diamond's plus the products of

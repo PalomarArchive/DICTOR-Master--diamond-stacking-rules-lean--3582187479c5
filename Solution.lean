@@ -11,7 +11,7 @@ public import NeighbourRule.Rule
 @[expose] public section
 
 /-!
-# The counting rule, the neighbour rule and the cell-contact rule for the c/h stackings (proofs)
+# The Hägg sum rule, the neighbour rule and the cell-contact rule for the c/h stackings (proofs)
 
 The definitions and every theorem of `Challenge.lean` except `ShellLayer`, `seen` and the theorems proved below are those of the library modules imported above
 (same names, same texts); `touch_ball_all` is `touch_ball` with the neighbour rule, proved for every stacking; the three `layer_*` theorems carry
@@ -143,7 +143,7 @@ theorem shellLayer_ncard (e : ℤ → Bool) {a0 : ℤ × ℤ × ℤ} (ha0 : IsAt
   rw [shellLayer_eq e ha0, Set.ncard_image_of_injective _ (fun x y h => by simpa using congrArg Prod.snd h),
     Set.ncard_coe_finset]
 
-/-- **Theorem 1 (the counting rule), for the points, no atoms**: no atom of layer `t` is at bond distance `n` from `a0`
+/-- **Theorem 1 (the Hägg sum rule), for the points, no atoms**: no atom of layer `t` is at bond distance `n` from `a0`
 unless `|t - t0| ≤ n` and `n - |t - t0|` is even (`t0` the layer of `a0`). -/
 theorem layer_none (e : ℤ → Bool) {a0 : ℤ × ℤ × ℤ} (ha0 : IsAtom e a0) (n : ℕ) (t : ℤ)
     (h : ¬((t - a0.1).natAbs ≤ n ∧ (n + (t - a0.1).natAbs) % 2 = 0)) : ShellLayer e a0 n t = ∅ := by

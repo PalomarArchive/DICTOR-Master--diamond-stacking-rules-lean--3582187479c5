@@ -9,7 +9,7 @@ public import CellContact
 /-!
 # The c/h stackings in coordinates: the atoms, the bonds as least distance, and the count of an atom
 
-`HaggSum` proves the counting rule for a network given by its layers and steps. This module gives the atoms of a c/h
+`HaggSum` proves the Hägg sum rule for a network given by its layers and steps. This module gives the atoms of a c/h
 stacking as points of space and proves that the network of `HaggSum` is the network of the pairs of atoms at the least
 distance (the bonds), so that the rule is a statement about a set of points.
 

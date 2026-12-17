@@ -5,7 +5,7 @@ public import Mathlib
 @[expose] public section
 
 /-!
-# The counting rule, the neighbour rule and the cell-contact rule for the c/h stackings (statements)
+# The Hägg sum rule, the neighbour rule and the cell-contact rule for the c/h stackings (statements)
 
 Statement surface: definitions and theorem statements only, every proof `sorry`; the proofs are in `Solution.lean` (the library
 modules `HaggSum`, `CellContact`, `CellContactLaw`, `StackingGeometry`, `CellTouch`, `NeighbourRule`). The definitions are
@@ -187,7 +187,7 @@ theorem three_le_dist (e : ℤ → Bool) {a a' : ℤ × ℤ × ℤ} (ha : IsAtom
     3 ≤ dist (pos a) (pos a') := by
   sorry
 
-/-- **Theorem 1 (the counting rule), for the points, no atoms**: no atom of layer `t` is at bond distance `n` from `a0`
+/-- **Theorem 1 (the Hägg sum rule), for the points, no atoms**: no atom of layer `t` is at bond distance `n` from `a0`
 unless `|t - t0| ≤ n` and `n - |t - t0|` is even (`t0` the layer of `a0`). -/
 theorem layer_none (e : ℤ → Bool) {a0 : ℤ × ℤ × ℤ} (ha0 : IsAtom e a0) (n : ℕ) (t : ℤ)
     (h : ¬((t - a0.1).natAbs ≤ n ∧ (n + (t - a0.1).natAbs) % 2 = 0)) : ShellLayer e a0 n t = ∅ := by

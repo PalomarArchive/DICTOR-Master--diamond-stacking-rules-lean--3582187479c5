@@ -5,7 +5,7 @@ public import Mathlib
 @[expose] public section
 
 /-!
-# The counting rule: walks in a layered network and the hexagon count (rule paper, Lemmas 1, 2 and Theorem 1)
+# The Hägg sum rule: walks in a layered network and the hexagon count (rule paper, Lemmas 1, 2 and Theorem 1)
 
 The mechanism is Conway and Sloane's for close-packed sphere stackings (Low-dimensional lattices VII, 1997, §4: the hexagon
 count `T_{a+b+1} + ab`); here it is set up for the tetrahedral (diamond-type) networks of the c/h stackings. "Hägg sum" is
