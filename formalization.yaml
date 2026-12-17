@@ -3,15 +3,15 @@
 version: "v0.4"
 
 project:
-  name: "The Hägg count rule, the neighbour rule and the cell-contact rule for the c/h stackings"
+  name: "The counting rule, the neighbour rule and the cell-contact rule for the c/h stackings"
   description: >-
     A c/h stacking of the tetrahedral (diamond-type) network is given by a
     sequence of Hägg signs, infinite in both directions; its atoms are explicit
     points of space, and two atoms are bonded when they are at least distance
     apart. The development proves, for every stacking and every atom: the
-    number of atoms of each layer at bond distance n (the Hägg count rule),
+    number of atoms of each layer at bond distance n (the counting rule),
     hence the count of an atom as cubic diamond's plus the products of the
-    Hägg counts up and down; when two atoms have equal counts at every
+    numbers of + and − signs up and down; when two atoms have equal counts at every
     distance (if and only if their running Hägg sums agree up to sign, up and
     down exchanged for atoms on opposite sides); which Voronoi cells of the
     atoms share a face (the neighbour rule); and that the atoms of each layer
@@ -38,7 +38,7 @@ sources:
     location: "https://doi.org/SOURCE-DOI"
     relationship: "formalizes"
     note: >-
-      Theorems 1 (Hägg count rule), 2 (equal counts), 3 (neighbour rule) and 4
+      Theorems 1 (counting rule), 2 (equal counts), 3 (neighbour rule) and 4
       (cell-contact rule with the 3σ law) and the Corollary are formalised;
       the neighbour numbers 16, 14, 13, 11 of Theorem 3 are read off the
       constructors of Bond, not stated separately; the summed count of
@@ -90,7 +90,7 @@ automation:
         hardware: "local Linux workstation"
       prompting_notes: >-
         DICTO set the question (counting the neighbours of atoms in the c/h
-        stackings), named the Hägg count and directed the order of work; the
+        stackings), named the Hägg sum and directed the order of work; the
         agent followed the paper's proofs module by module, with milestone
         builds and negative controls.
   spend_usd: "subscription-based"

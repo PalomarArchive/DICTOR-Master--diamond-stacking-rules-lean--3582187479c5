@@ -1,7 +1,7 @@
 module
 
 public import Mathlib
-public import HaggCount
+public import HaggSum
 
 @[expose] public section
 
@@ -9,17 +9,17 @@ public import HaggCount
 # The cell-contact rule: walks in the network of touching atom cells of the c/h stackings
 
 Two atoms of a tetrahedral (diamond-type) c/h stacking are joined when their Voronoi cells share a face. This module takes the
-network in its combinatorial form and proves the walk sets and the count. The mechanism is the one of `HaggCount` (Conway and
+network in its combinatorial form and proves the walk sets and the count. The mechanism is the one of `HaggSum` (Conway and
 Sloane's hexagon count, Low-dimensional lattices VII, 1997, §4), with steps of three sizes.
 
-**The network and the cells.** Here the network is a definition (`Bond`), as the bond network is in `HaggCount`. That it is
+**The network and the cells.** Here the network is a definition (`Bond`), as the bond network is in `HaggSum`. That it is
 the network of touching cells, for every c/h word, is proved in Lean in `NeighbourRule.Rule` (`StackingGeometry.neighbour_rule`,
 the proposition `NeighbourRule` of `CellTouch`); an exact computation of 384 cells (not included in this entry)
 was its first check.
 
 Layers. Bilayer `k` has its lower atoms in layer `2k` and its upper atoms in layer `2k + 1`. `e k` is the Hägg sign of the
 slanted bonds between layers `2k + 1` and `2k + 2`; letter `k` is h when `e k ≠ e (k - 1)` and c when they are equal. Sideways
-positions are in `ℤ × ℤ`, in the coordinates of `HaggCount.Tri`. A step from layer `t` to layer `t'` of kind `(a, b)` adds any
+positions are in `ℤ × ℤ`, in the coordinates of `HaggSum.Tri`. A step from layer `t` to layer `t'` of kind `(a, b)` adds any
 element of `S Tri negTri a b`; its size is `a + b`.
 
 Part 1 (any commutative group, any two finite sets `A`, `B`, any layer network `E`).
@@ -56,7 +56,7 @@ open scoped Pointwise
 
 namespace CellContact
 
-open HaggCount
+open HaggSum
 
 /-! ## Part 1: layer networks with steps of several kinds -/
 

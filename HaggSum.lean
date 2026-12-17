@@ -5,11 +5,12 @@ public import Mathlib
 @[expose] public section
 
 /-!
-# The Hägg count rule: walks in a layered network and the hexagon count (rule paper, Lemmas 1, 2 and Theorem 1)
+# The counting rule: walks in a layered network and the hexagon count (rule paper, Lemmas 1, 2 and Theorem 1)
 
 The mechanism is Conway and Sloane's for close-packed sphere stackings (Low-dimensional lattices VII, 1997, §4: the hexagon
-count `T_{a+b+1} + ab`); here it is set up for the tetrahedral (diamond-type) networks of the c/h stackings. "Hägg count" is
-DICTO's name for the unordered pair (number of +, number of −) of Hägg signs among the slanted crossings between two layers.
+count `T_{a+b+1} + ab`); here it is set up for the tetrahedral (diamond-type) networks of the c/h stackings. "Hägg sum" is
+DICTO's name for the size of the sum of the Hägg signs (+1, −1) of the slanted crossings between two layers; with the number
+of crossings it fixes the numbers of + and − signs up to their order.
 
 Part 1 (any commutative group). `mink A n` is the Minkowski sum of `n` copies of a finite set `A`, and
 `S A B p q = mink A p + mink B q`.
@@ -35,7 +36,8 @@ all walks of `n` steps from the origin of layer `t0` that end in layer `t` (`mem
 
 Part 4 (the c/h stackings). `σ t` is the Hägg sign of the slanted layer of bonds above the odd layer `t`; even layers of
 bonds are vertical. `cntA σ t0 t`, `cntB σ t0 t`: the numbers of slanted crossings between `t0` and `t` that add `Tri`, `negTri`
-(the Hägg count between the two layers, read in the direction from `t0` to `t`).
+(the numbers of + and − signs between the two layers, read in the direction from `t0` to `t`; their difference in size is the
+Hägg sum).
 * `W_stack`: `W n t = S Tri negTri (a + m) (b + m)` for `n = |t - t0| + 2m`.
 * `rule_none`, `rule_first`, `rule_later` (Theorem 1): the number of atoms of layer `t` at distance `n` from an atom of
   layer `t0` is `0` unless `n = |t - t0| + 2m`; it is `(s + 1)(s + 2)/2 + ab` for `m = 0` and `3 (s + 2m)` for `m ≥ 1`
@@ -45,7 +47,7 @@ Part 5 (Corollary and Theorem 2). `total σ t0 n` is the count of an atom of lay
 `diamond` is the stacking with every sign `+`. Sign sequences are functions `σ : ℤ → Bool`, infinite in both directions; a
 lower atom is put in layer `0`, an upper atom in layer `1`.
 * `corollary`: `S(n) = D(n) + a⁺b⁺ + a⁻b⁻` for an atom of any layer; `corollary_lower`, `corollary_upper`: the same with
-  the products `F`, `G` of the Hägg counts of the first `⌊n/2⌋`, `⌈n/2⌉` slanted crossings; `diamond_total`: `D` is the same
+  the products `F`, `G` of the numbers of + and − signs of the first `⌊n/2⌋`, `⌈n/2⌉` slanted crossings; `diamond_total`: `D` is the same
   for a lower and an upper atom.
 * `theorem2_lower`, `theorem2_upper` (Theorem 2, same side): the same count at every distance if and only if
   `|wₖ| = |w′ₖ|` and `|vₖ| = |v′ₖ|` for every `k`; `theorem2_opposite` (a lower and an upper atom): if and only if
@@ -57,7 +59,7 @@ With Claude (Anthropic).
 open Finset
 open scoped Pointwise
 
-namespace HaggCount
+namespace HaggSum
 
 /-! ## Part 1: Minkowski sums of copies of a finite set -/
 
@@ -839,7 +841,7 @@ theorem P_down (σ : ℤ → Bool) (t0 : ℤ) : ∀ t, t ≤ t0 → P σ t0 (t -
     · simp [ho, S_succ_right]
 
 /-- **Theorem 1, the walk sets of a stacking**: the walks of `|t - t0| + 2m` steps from an atom of layer `t0` reach in layer `t`
-exactly the set `S(a + m, b + m)`, `{a, b}` the Hägg count between the two layers. -/
+exactly the set `S(a + m, b + m)`, `a`, `b` the numbers of + and − signs between the two layers. -/
 theorem W_stack (σ : ℤ → Bool) (t0 : ℤ) (n : ℕ) (t : ℤ) (m : ℕ) (h : n = (t - t0).natAbs + 2 * m) :
     W (U σ) (V σ) t0 n t = S Tri negTri (cntA σ t0 t + m) (cntB σ t0 t + m) := by
   rw [W_main (U σ) (V σ) t0 Hx (P σ t0) zero_mem_Tri_add_negTri (UV_cases σ) (UV_slant σ) (P_zero σ t0)
@@ -922,7 +924,7 @@ theorem cntA_add_cntB (σ : ℤ → Bool) (t0 t : ℤ) : cntA σ t0 t + cntB σ 
 theorem cnt_diamond_false (lo hi : ℤ) : cnt diamond false lo hi = 0 := by
   simp [cnt, diamond]
 
-/-- In cubic diamond every product of a Hägg count is zero. -/
+/-- In cubic diamond every product of the numbers of + and − signs is zero. -/
 theorem diamond_prod (t0 t : ℤ) : cntA diamond t0 t * cntB diamond t0 t = 0 := by
   unfold cntA cntB
   rw [cnt_diamond_false, cnt_diamond_false]
@@ -951,7 +953,7 @@ theorem layer_same (σ : ℤ → Bool) (t0 : ℤ) (n : ℕ) (t : ℤ) (h : (t - 
     rw [card_later σ t0 n t m hm, card_later diamond t0 n t m hm, hs]
   · rw [rule_none σ t0 n t c, rule_none diamond t0 n t c]
 
-/-- The end layer: the number of atoms of cubic diamond plus the product of the Hägg count. -/
+/-- The end layer: the number of atoms of cubic diamond plus the product of the numbers of + and − signs. -/
 theorem layer_end (σ : ℤ → Bool) (t0 : ℤ) (n : ℕ) (t : ℤ) (h : (t - t0).natAbs = n) :
     (atDist σ t0 n t).card = (atDist diamond t0 n t).card + cntA σ t0 t * cntB σ t0 t := by
   have hs : cntA σ t0 t + cntB σ t0 t = cntA diamond t0 t + cntB diamond t0 t := by
@@ -959,7 +961,7 @@ theorem layer_end (σ : ℤ → Bool) (t0 : ℤ) (n : ℕ) (t : ℤ) (h : (t - t
   rw [card_first σ t0 n t h.symm, card_first diamond t0 n t h.symm, diamond_prod, hs, add_zero]
 
 /-- The number of atoms of a layer is fixed by its distance in layers, the number of slanted crossings and the product of the
-Hägg count. -/
+numbers of + and − signs. -/
 theorem layer_det (σ σ' : ℤ → Bool) (t0 t0' : ℤ) (n : ℕ) (t t' : ℤ)
     (hd : (t - t0).natAbs = (t' - t0').natAbs)
     (hs : cntA σ t0 t + cntB σ t0 t = cntA σ' t0' t' + cntB σ' t0' t')
@@ -1140,10 +1142,10 @@ theorem cntB_down1 (σ : ℤ → Bool) (n : ℕ) : cntB σ 1 (1 - (n : ℤ)) = c
   unfold cntB
   omega
 
-/-- `F(k)`: the product of the Hägg count of the first `k` slanted crossings going up. -/
+/-- `F(k)`: the product of the numbers of + and − signs of the first `k` slanted crossings going up. -/
 def Fu (σ : ℤ → Bool) (k : ℕ) : ℕ := cU σ true k * cU σ false k
 
-/-- `G(k)`: the product of the Hägg count of the first `k` slanted crossings going down. -/
+/-- `G(k)`: the product of the numbers of + and − signs of the first `k` slanted crossings going down. -/
 def Fd (σ : ℤ → Bool) (k : ℕ) : ℕ := cD σ true k * cD σ false k
 
 theorem Fu_zero (σ : ℤ → Bool) : Fu σ 0 = 0 := by simp [Fu, cU]
@@ -1335,4 +1337,4 @@ theorem theorem2_opposite (σ σ' : ℤ → Bool) :
   rw [count_eq_opposite_iff]
   simp only [Fu_eq_Fd_iff, Fd_eq_Fu_iff]
 
-end HaggCount
+end HaggSum

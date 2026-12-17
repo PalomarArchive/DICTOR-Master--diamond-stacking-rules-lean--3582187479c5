@@ -1,7 +1,7 @@
 module
 
 public import Mathlib
-public import HaggCount
+public import HaggSum
 public import CellContact
 
 @[expose] public section
@@ -9,8 +9,8 @@ public import CellContact
 /-!
 # The c/h stackings in coordinates: the atoms, the bonds as least distance, and the count of an atom
 
-`HaggCount` proves the Hägg count rule for a network given by its layers and steps. This module gives the atoms of a c/h
-stacking as points of space and proves that the network of `HaggCount` is the network of the pairs of atoms at the least
+`HaggSum` proves the counting rule for a network given by its layers and steps. This module gives the atoms of a c/h
+stacking as points of space and proves that the network of `HaggSum` is the network of the pairs of atoms at the least
 distance (the bonds), so that the rule is a statement about a set of points.
 
 The atoms. A stacking is a sequence of Hägg signs `e : ℤ → Bool` (`true` = `+`); `e k` is the sign of the slanted bonds
@@ -27,13 +27,13 @@ length `3`, the regular tetrahedral arrangement.
 * `dist_sq`: the squared distance of two points is the integer `Q = 8 (Δu² - Δu Δv + Δv²) + Δheight²`.
 * `nine_le_Q`, `three_le_dist`: two different atoms are at distance at least `3` (`Q ≥ 9`).
 * `bond_iff`, `dist_eq_three_iff`: two atoms are at distance exactly `3` if and only if they are joined by a step of the
-  network of `HaggCount` (`Step`: one layer up by an element of `HaggCount.U`, or one layer down by an element of
-  `HaggCount.V`, for the signs `sig e`).
+  network of `HaggSum` (`Step`: one layer up by an element of `HaggSum.U`, or one layer down by an element of
+  `HaggSum.V`, for the signs `sig e`).
 * `step_atom`: a step from an atom ends at an atom.
-* `gwalk_iff`: the walks of `n` steps along bonds from an atom `a0` (`GWalk`) are the walks of `HaggCount.Reach`.
-* `shell_ncard`: the number of atoms at bond distance exactly `n` from an atom `a0` (`Shell`) is `HaggCount.total`.
+* `gwalk_iff`: the walks of `n` steps along bonds from an atom `a0` (`GWalk`) are the walks of `HaggSum.Reach`.
+* `shell_ncard`: the number of atoms at bond distance exactly `n` from an atom `a0` (`Shell`) is `HaggSum.total`.
 * `coordination_lower`, `coordination_upper`: the Corollary for the points: the count of an atom of layer `0` (lower) or
-  `1` (upper) is the count of cubic diamond plus the two products of Hägg counts.
+  `1` (upper) is the count of cubic diamond plus the two products of the numbers of + and − signs.
 * `equal_counts_lower`, `equal_counts_upper`, `equal_counts_opposite`: Theorem 2 for the points.
 
 With Claude (Anthropic).
@@ -46,9 +46,9 @@ set_option linter.unusedSimpArgs false
 
 namespace StackingGeometry
 
-open HaggCount
+open HaggSum
 
-/-- The Hägg sign of the slanted layer of bonds above the odd layer `t`, as `HaggCount` reads it: `e (t / 2)`. -/
+/-- The Hägg sign of the slanted layer of bonds above the odd layer `t`, as `HaggSum` reads it: `e (t / 2)`. -/
 def sig (e : ℤ → Bool) : ℤ → Bool := fun t => e (t / 2)
 
 /-- The height of layer `t` (unit: a third of the bond length): `4k` for the lower atoms of bilayer `k` (`t = 2k`), `4k + 3`
@@ -79,7 +79,7 @@ theorem dist_sq (a a' : ℤ × ℤ × ℤ) : dist (pos a) (pos a') ^ 2 = (Q a a'
   linear_combination
     ((2 * (a.2.1 : ℝ) - a.2.2) - (2 * (a'.2.1 : ℝ) - a'.2.2)) ^ 2 * h2 + ((a.2.2 : ℝ) - a'.2.2) ^ 2 * h6
 
-/-- A step of the network of `HaggCount`: one layer up by an element of `U`, or one layer down by an element of `V`. -/
+/-- A step of the network of `HaggSum`: one layer up by an element of `U`, or one layer down by an element of `V`. -/
 def Step (e : ℤ → Bool) (a a' : ℤ × ℤ × ℤ) : Prop :=
   (a'.1 = a.1 + 1 ∧ a'.2 - a.2 ∈ U (sig e) a.1) ∨ (a.1 = a'.1 + 1 ∧ a'.2 - a.2 ∈ V (sig e) a'.1)
 
@@ -257,7 +257,7 @@ theorem Q_step (e : ℤ → Bool) {a a' : ℤ × ℤ × ℤ} (ha : IsAtom e a) (
           | (simp [hs, hodd])
 
 /-- **The bonds are the steps of the network**: two atoms are at squared distance `9` if and only if they are joined by a
-step of the network of `HaggCount`. -/
+step of the network of `HaggSum`. -/
 theorem bond_iff (e : ℤ → Bool) {a a' : ℤ × ℤ × ℤ} (ha : IsAtom e a) (ha' : IsAtom e a') :
     Q a a' = 9 ↔ Step e a a' :=
   ⟨Q_step e ha ha', step_Q e⟩
@@ -346,25 +346,25 @@ theorem gwalk_atom (e : ℤ → Bool) {a0 : ℤ × ℤ × ℤ} (ha0 : IsAtom e a
   | step _ ha _ => exact ha
 
 theorem gwalk_reach (e : ℤ → Bool) {a0 : ℤ × ℤ × ℤ} (ha0 : IsAtom e a0) {n : ℕ} {a : ℤ × ℤ × ℤ}
-    (h : GWalk e a0 n a) : HaggCount.Reach (U (sig e)) (V (sig e)) a0.1 n a.1 (a.2 - a0.2) := by
+    (h : GWalk e a0 n a) : HaggSum.Reach (U (sig e)) (V (sig e)) a0.1 n a.1 (a.2 - a0.2) := by
   induction h with
   | zero =>
     rw [sub_self]
-    exact HaggCount.Reach.start
+    exact HaggSum.Reach.start
   | @step n a a' hw ha' hq ih =>
     have hs := Q_step e (gwalk_atom e ha0 hw) ha' hq
     rcases hs with ⟨h1, h2⟩ | ⟨h1, h2⟩
-    · have r := HaggCount.Reach.up ih h2
+    · have r := HaggSum.Reach.up ih h2
       rw [← h1] at r
       have e2 : a.2 - a0.2 + (a'.2 - a.2) = a'.2 - a0.2 := by abel
       rwa [e2] at r
     · rw [h1] at ih
-      have r := HaggCount.Reach.down ih h2
+      have r := HaggSum.Reach.down ih h2
       have e2 : a.2 - a0.2 + (a'.2 - a.2) = a'.2 - a0.2 := by abel
       rwa [e2] at r
 
 theorem reach_gwalk (e : ℤ → Bool) {a0 : ℤ × ℤ × ℤ} (ha0 : IsAtom e a0) {n : ℕ} {t : ℤ} {x : ℤ × ℤ}
-    (h : HaggCount.Reach (U (sig e)) (V (sig e)) a0.1 n t x) : GWalk e a0 n (t, a0.2 + x) := by
+    (h : HaggSum.Reach (U (sig e)) (V (sig e)) a0.1 n t x) : GWalk e a0 n (t, a0.2 + x) := by
   induction h with
   | start =>
     rw [add_zero]
@@ -386,7 +386,7 @@ theorem reach_gwalk (e : ℤ → Bool) {a0 : ℤ × ℤ × ℤ} (ha0 : IsAtom e 
       exact hd
     exact GWalk.step ih (step_atom e (gwalk_atom e ha0 ih) hs) (step_Q e hs)
 
-/-- **The walks along bonds are the walks of `HaggCount`.** -/
+/-- **The walks along bonds are the walks of `HaggSum`.** -/
 theorem gwalk_iff (e : ℤ → Bool) {a0 : ℤ × ℤ × ℤ} (ha0 : IsAtom e a0) (n : ℕ) (a : ℤ × ℤ × ℤ) :
     GWalk e a0 n a ↔ a.2 - a0.2 ∈ W (U (sig e)) (V (sig e)) a0.1 n a.1 := by
   rw [mem_W_iff]
@@ -466,7 +466,7 @@ theorem Shell_eq (e : ℤ → Bool) {a0 : ℤ × ℤ × ℤ} (ha0 : IsAtom e a0)
     exact (mem_sigma.mp hs).2
 
 /-- **The count of an atom, for the points**: the number of atoms at bond distance exactly `n` from an atom `a0` of the
-stacking is `HaggCount.total`, the count of `HaggCount` for the layer of `a0`. -/
+stacking is `HaggSum.total`, the count of `HaggSum` for the layer of `a0`. -/
 theorem shell_ncard (e : ℤ → Bool) {a0 : ℤ × ℤ × ℤ} (ha0 : IsAtom e a0) (n : ℕ) :
     (Shell e a0 n).ncard = total (sig e) a0.1 n := by
   rw [Shell_eq e ha0, Set.ncard_coe_finset, shellFin, Finset.card_image_of_injective, Finset.card_sigma, sum_layers]
@@ -483,7 +483,7 @@ def cubic : ℤ → Bool := fun _ => true
 theorem sig_cubic : sig cubic = diamond := rfl
 
 /-- **The Corollary for the points, a lower atom** (layer `0`): the count at distance `n` is the count of cubic diamond plus
-the products of the Hägg counts of the first `⌊n/2⌋` slanted crossings going up and the first `⌈n/2⌉` going down. -/
+the products of the numbers of + and − signs of the first `⌊n/2⌋` slanted crossings going up and the first `⌈n/2⌉` going down. -/
 theorem coordination_lower (e : ℤ → Bool) {a0 : ℤ × ℤ × ℤ} (ha0 : IsAtom e a0) (h0 : a0.1 = 0)
     {b0 : ℤ × ℤ × ℤ} (hb0 : IsAtom cubic b0) (g0 : b0.1 = 0) (n : ℕ) :
     (Shell e a0 n).ncard = (Shell cubic b0 n).ncard + Fu (sig e) (n / 2) + Fd (sig e) ((n + 1) / 2) := by

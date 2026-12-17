@@ -1,7 +1,7 @@
 module
 
 public import Mathlib
-public import HaggCount
+public import HaggSum
 public import CellContact
 public import CellContactLaw
 public import StackingGeometry
@@ -39,7 +39,7 @@ open scoped Pointwise
 
 namespace StackingGeometry
 
-open HaggCount CellContact
+open HaggSum CellContact
 
 /-- The cells of the atoms `a`, `a'` touch: the atoms are different atoms of the stacking and some point is equally far from
 both and strictly farther from every other atom. -/

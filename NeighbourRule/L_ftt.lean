@@ -1,7 +1,7 @@
 module
 
 public import Mathlib
-public import HaggCount
+public import HaggSum
 public import CellContact
 public import CellContactLaw
 public import StackingGeometry
@@ -25,7 +25,7 @@ arithmetic; every statement here is checked by Lean. With Claude (Anthropic).
 
 namespace StackingGeometry
 
-open HaggCount CellContact
+open HaggSum CellContact
 
 /-- The places of the atoms at squared distance at most `41`. -/
 theorem near_L_ftt (r : ℤ × ℤ × ℤ) (hP : PL (-1) 1 1 r) (hQ : Qf r ≤ 41) :

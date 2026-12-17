@@ -1,7 +1,7 @@
 module
 
 public import Mathlib
-public import HaggCount
+public import HaggSum
 public import CellContact
 
 @[expose] public section
@@ -56,7 +56,7 @@ set_option linter.unusedSimpArgs false
 
 namespace CellContact
 
-open HaggCount
+open HaggSum
 
 /-! ## Part 1: the layer graph and certificates -/
 

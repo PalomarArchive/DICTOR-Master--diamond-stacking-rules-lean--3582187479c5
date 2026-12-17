@@ -1,7 +1,7 @@
 module
 
 public import Mathlib
-public import HaggCount
+public import HaggSum
 public import CellContact
 public import CellContactLaw
 public import StackingGeometry
@@ -31,7 +31,7 @@ With Claude (Anthropic).
 
 namespace StackingGeometry
 
-open HaggCount CellContact
+open HaggSum CellContact
 open scoped Pointwise
 
 /-! ## The places of the atoms near an atom -/

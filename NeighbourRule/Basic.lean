@@ -1,7 +1,7 @@
 module
 
 public import Mathlib
-public import HaggCount
+public import HaggSum
 public import CellContact
 public import CellContactLaw
 public import StackingGeometry
@@ -31,7 +31,7 @@ With Claude (Anthropic).
 
 namespace StackingGeometry
 
-open HaggCount CellContact
+open HaggSum CellContact
 
 /-- The point `(√2 X, √6 Y, Z)`. -/
 noncomputable def pt (X Y Z : ℝ) : EuclideanSpace ℝ (Fin 3) :=

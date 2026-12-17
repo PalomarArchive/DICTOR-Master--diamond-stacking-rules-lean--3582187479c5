@@ -5,10 +5,10 @@ public import Mathlib
 @[expose] public section
 
 /-!
-# The Hägg count rule, the neighbour rule and the cell-contact rule for the c/h stackings (statements)
+# The counting rule, the neighbour rule and the cell-contact rule for the c/h stackings (statements)
 
 Statement surface: definitions and theorem statements only, every proof `sorry`; the proofs are in `Solution.lean` (the library
-modules `HaggCount`, `CellContact`, `CellContactLaw`, `StackingGeometry`, `CellTouch`, `NeighbourRule`). The definitions are
+modules `HaggSum`, `CellContact`, `CellContactLaw`, `StackingGeometry`, `CellTouch`, `NeighbourRule`). The definitions are
 copied unchanged from the library, in the same namespaces (`ShellLayer` and `seen`: from `Solution.lean`).
 
 With Claude (Anthropic).
@@ -17,7 +17,7 @@ With Claude (Anthropic).
 open Finset
 open scoped Pointwise
 
-namespace HaggCount
+namespace HaggSum
 
 section Mink
 
@@ -48,10 +48,10 @@ def cU (σ : ℤ → Bool) (v : Bool) (k : ℕ) : ℕ := ∑ i ∈ range k, if �
 /-- The number of signs `v` among the first `k` slanted crossings going down. -/
 def cD (σ : ℤ → Bool) (v : Bool) (k : ℕ) : ℕ := ∑ i ∈ range k, if σ (-(2 * (i : ℤ) + 1)) = v then 1 else 0
 
-/-- `F(k)`: the product of the Hägg count of the first `k` slanted crossings going up. -/
+/-- `F(k)`: the product of the numbers of + and − signs of the first `k` slanted crossings going up. -/
 def Fu (σ : ℤ → Bool) (k : ℕ) : ℕ := cU σ true k * cU σ false k
 
-/-- `G(k)`: the product of the Hägg count of the first `k` slanted crossings going down. -/
+/-- `G(k)`: the product of the numbers of + and − signs of the first `k` slanted crossings going down. -/
 def Fd (σ : ℤ → Bool) (k : ℕ) : ℕ := cD σ true k * cD σ false k
 
 /-- The running sum `wₖ` of the first `k` Hägg signs going up (`+1` for `+`, `-1` for `-`). -/
@@ -71,11 +71,11 @@ def cntA (σ : ℤ → Bool) (t0 t : ℤ) : ℕ := cnt σ true t0 t + cnt σ fal
 /-- The slanted crossings between `t0` and `t` that add `negTri`. -/
 def cntB (σ : ℤ → Bool) (t0 t : ℤ) : ℕ := cnt σ false t0 t + cnt σ true t t0
 
-end HaggCount
+end HaggSum
 
 namespace CellContact
 
-open HaggCount
+open HaggSum
 
 /-- The kind `(upA s, upB s)` of the slanted bonds of Hägg sign `s`, going up: `(1, 0)` (the set `Tri`) for `+`. -/
 def upA (s : Bool) : ℕ := if s then 1 else 0
@@ -136,9 +136,9 @@ end CellContact
 
 namespace StackingGeometry
 
-open HaggCount
+open HaggSum
 
-/-- The Hägg sign of the slanted layer of bonds above the odd layer `t`, as `HaggCount` reads it: `e (t / 2)`. -/
+/-- The Hägg sign of the slanted layer of bonds above the odd layer `t`, as `HaggSum` reads it: `e (t / 2)`. -/
 def sig (e : ℤ → Bool) : ℤ → Bool := fun t => e (t / 2)
 
 /-- The height of layer `t` (unit: a third of the bond length): `4k` for the lower atoms of bilayer `k` (`t = 2k`), `4k + 3`
@@ -187,14 +187,14 @@ theorem three_le_dist (e : ℤ → Bool) {a a' : ℤ × ℤ × ℤ} (ha : IsAtom
     3 ≤ dist (pos a) (pos a') := by
   sorry
 
-/-- **Theorem 1 (the Hägg count rule), for the points, no atoms**: no atom of layer `t` is at bond distance `n` from `a0`
+/-- **Theorem 1 (the counting rule), for the points, no atoms**: no atom of layer `t` is at bond distance `n` from `a0`
 unless `|t - t0| ≤ n` and `n - |t - t0|` is even (`t0` the layer of `a0`). -/
 theorem layer_none (e : ℤ → Bool) {a0 : ℤ × ℤ × ℤ} (ha0 : IsAtom e a0) (n : ℕ) (t : ℤ)
     (h : ¬((t - a0.1).natAbs ≤ n ∧ (n + (t - a0.1).natAbs) % 2 = 0)) : ShellLayer e a0 n t = ∅ := by
   sorry
 
 /-- **Theorem 1, for the points, the first distance**: at `n = |t - t0|` the atoms of layer `t` number `T_{s+1} + ab`,
-`{a, b}` the Hägg count of the slanted crossings between the two layers, `s = a + b`. -/
+`a`, `b` the numbers of + and − signs of the slanted crossings between the two layers, `s = a + b`. -/
 theorem layer_first (e : ℤ → Bool) {a0 : ℤ × ℤ × ℤ} (ha0 : IsAtom e a0) (t : ℤ) :
     (ShellLayer e a0 (t - a0.1).natAbs t).ncard =
       (cntA (sig e) a0.1 t + cntB (sig e) a0.1 t + 1) * (cntA (sig e) a0.1 t + cntB (sig e) a0.1 t + 2) / 2 +
@@ -208,7 +208,7 @@ theorem layer_later (e : ℤ → Bool) {a0 : ℤ × ℤ × ℤ} (ha0 : IsAtom e 
   sorry
 
 /-- **The Corollary (the count of an atom), a lower atom of any layer**: the count at bond distance `n` is the count of the
-atom of the same layer in cubic diamond plus the products of the Hägg counts of the first slanted crossings up and down,
+atom of the same layer in cubic diamond plus the products of the numbers of + and − signs of the first slanted crossings up and down,
 read from the atom (`seen`). -/
 theorem coordination_lower_any (e : ℤ → Bool) {a0 : ℤ × ℤ × ℤ} (ha0 : IsAtom e a0) (h0 : a0.1 % 2 = 0)
     {b0 : ℤ × ℤ × ℤ} (hb0 : IsAtom cubic b0) (g0 : b0.1 = a0.1) (n : ℕ) :
@@ -250,7 +250,7 @@ end StackingGeometry
 
 namespace StackingGeometry
 
-open HaggCount CellContact
+open HaggSum CellContact
 
 /-- The cells of the atoms `a`, `a'` touch: the atoms are different atoms of the stacking and some point is equally far from
 both and strictly farther from every other atom. -/

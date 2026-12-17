@@ -12,11 +12,11 @@ A c/h stacking is given by a sign sequence `e : ℤ → Bool`, infinite in both 
 Its atoms are explicit points of space (`StackingGeometry.pos`); two different atoms are at least the bond length `3` apart
 (`three_le_dist`), and the integer form `Q` used by the walks is the squared distance (`dist_sq`).
 
-* **Theorem 1, the Hägg count rule** (`layer_none`, `layer_first`, `layer_later`). The atoms of layer `t` at bond distance
+* **Theorem 1, the counting rule** (`layer_none`, `layer_first`, `layer_later`). The atoms of layer `t` at bond distance
   exactly `n` from an atom of layer `t0`: none unless `n = |t - t0| + 2m`; `T_{s+1} + ab` at `m = 0` and `3 (s + 2m)` at
-  `m ≥ 1`, where `{a, b}` is the Hägg count (numbers of `+` and `−` slanted crossings between the two layers), `s = a + b`.
+  `m ≥ 1`, where `a`, `b` are the numbers of `+` and `−` slanted crossings between the two layers (their Hägg sum is `|a − b|`), `s = a + b`.
 * **Corollary** (`coordination_lower_any`, `coordination_upper_any`). The count of an atom is cubic diamond's plus the products of
-  the Hägg counts up and down.
+  the numbers of + and − signs up and down.
 * **Theorem 2** (`equal_counts_lower_any`, `equal_counts_upper_any`, `equal_counts_opposite_any`). Two atoms count alike at every
   distance if and only if their running Hägg sums, read from each atom (`seen`), agree up to sign (up and down exchanged for
   a lower and an upper atom). Both hold for atoms of every layer.
@@ -45,7 +45,7 @@ in Theorem 3 (they are read off the constructors of `Bond`); the summed count of
 
 ## Proof account
 
-Library modules (all in this repository): `HaggCount` (Minkowski sums of triangles, the hexagon count, walks in a layered
+Library modules (all in this repository): `HaggSum` (Minkowski sums of triangles, the hexagon count, walks in a layered
 network, Theorems 1, 2 and the Corollary for the network), `StackingGeometry` (the atoms as points; bonds are the pairs at
 least distance; the counts carried to space), `CellContact` and `CellContactLaw` (the cell-contact network, its walk sets and
 the 3σ law with a certificate built for every stacking), `CellTouch` (cells that touch; the neighbour rule as a proposition;

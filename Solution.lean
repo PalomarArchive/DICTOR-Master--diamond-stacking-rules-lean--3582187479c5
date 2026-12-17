@@ -1,7 +1,7 @@
 module
 
 public import Mathlib
-public import HaggCount
+public import HaggSum
 public import CellContact
 public import CellContactLaw
 public import StackingGeometry
@@ -11,11 +11,11 @@ public import NeighbourRule.Rule
 @[expose] public section
 
 /-!
-# The Hägg count rule, the neighbour rule and the cell-contact rule for the c/h stackings (proofs)
+# The counting rule, the neighbour rule and the cell-contact rule for the c/h stackings (proofs)
 
 The definitions and every theorem of `Challenge.lean` except `ShellLayer`, `seen` and the theorems proved below are those of the library modules imported above
 (same names, same texts); `touch_ball_all` is `touch_ball` with the neighbour rule, proved for every stacking; the three `layer_*` theorems carry
-`HaggCount.rule_none`, `rule_first`, `rule_later` to the atoms of space, layer by layer; the `*_any` theorems carry the
+`HaggSum.rule_none`, `rule_first`, `rule_later` to the atoms of space, layer by layer; the `*_any` theorems carry the
 Corollary and Theorem 2 to atoms of every layer, by renumbering the bilayers (`total_shift`).
 
 With Claude (Anthropic).
@@ -23,7 +23,7 @@ With Claude (Anthropic).
 
 namespace StackingGeometry
 
-open HaggCount CellContact
+open HaggSum CellContact
 
 theorem U_shift (σ : ℤ → Bool) (j t : ℤ) : U (fun s => σ (s + 2 * j)) t = U σ (t + 2 * j) := by
   unfold U
@@ -76,7 +76,7 @@ theorem shell_ncard_seen (e : ℤ → Bool) {a0 : ℤ × ℤ × ℤ} (ha0 : IsAt
   omega
 
 /-- **The Corollary (the count of an atom), a lower atom of any layer**: the count at bond distance `n` is the count of the
-atom of the same layer in cubic diamond plus the products of the Hägg counts of the first slanted crossings up and down,
+atom of the same layer in cubic diamond plus the products of the numbers of + and − signs of the first slanted crossings up and down,
 read from the atom (`seen`). -/
 theorem coordination_lower_any (e : ℤ → Bool) {a0 : ℤ × ℤ × ℤ} (ha0 : IsAtom e a0) (h0 : a0.1 % 2 = 0)
     {b0 : ℤ × ℤ × ℤ} (hb0 : IsAtom cubic b0) (g0 : b0.1 = a0.1) (n : ℕ) :
@@ -143,7 +143,7 @@ theorem shellLayer_ncard (e : ℤ → Bool) {a0 : ℤ × ℤ × ℤ} (ha0 : IsAt
   rw [shellLayer_eq e ha0, Set.ncard_image_of_injective _ (fun x y h => by simpa using congrArg Prod.snd h),
     Set.ncard_coe_finset]
 
-/-- **Theorem 1 (the Hägg count rule), for the points, no atoms**: no atom of layer `t` is at bond distance `n` from `a0`
+/-- **Theorem 1 (the counting rule), for the points, no atoms**: no atom of layer `t` is at bond distance `n` from `a0`
 unless `|t - t0| ≤ n` and `n - |t - t0|` is even (`t0` the layer of `a0`). -/
 theorem layer_none (e : ℤ → Bool) {a0 : ℤ × ℤ × ℤ} (ha0 : IsAtom e a0) (n : ℕ) (t : ℤ)
     (h : ¬((t - a0.1).natAbs ≤ n ∧ (n + (t - a0.1).natAbs) % 2 = 0)) : ShellLayer e a0 n t = ∅ := by
@@ -151,7 +151,7 @@ theorem layer_none (e : ℤ → Bool) {a0 : ℤ × ℤ × ℤ} (ha0 : IsAtom e a
   simp
 
 /-- **Theorem 1, for the points, the first distance**: at `n = |t - t0|` the atoms of layer `t` number `T_{s+1} + ab`,
-`{a, b}` the Hägg count of the slanted crossings between the two layers, `s = a + b`. -/
+`a`, `b` the numbers of + and − signs of the slanted crossings between the two layers, `s = a + b`. -/
 theorem layer_first (e : ℤ → Bool) {a0 : ℤ × ℤ × ℤ} (ha0 : IsAtom e a0) (t : ℤ) :
     (ShellLayer e a0 (t - a0.1).natAbs t).ncard =
       (cntA (sig e) a0.1 t + cntB (sig e) a0.1 t + 1) * (cntA (sig e) a0.1 t + cntB (sig e) a0.1 t + 2) / 2 +

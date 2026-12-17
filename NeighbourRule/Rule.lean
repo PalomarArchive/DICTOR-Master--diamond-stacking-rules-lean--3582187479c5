@@ -1,7 +1,7 @@
 module
 
 public import Mathlib
-public import HaggCount
+public import HaggSum
 public import CellContact
 public import CellContactLaw
 public import StackingGeometry
@@ -28,7 +28,7 @@ With Claude (Anthropic).
 
 namespace StackingGeometry
 
-open HaggCount CellContact
+open HaggSum CellContact
 
 /-- **The neighbour rule**, for every stacking: from every atom, the cells touch exactly along the steps of the network. -/
 theorem neighbour_rule (e : ℤ → Bool) : NeighbourRule e :=

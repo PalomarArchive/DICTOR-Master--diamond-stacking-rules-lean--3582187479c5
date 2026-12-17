@@ -1,7 +1,7 @@
 module
 
 public import Mathlib
-public import HaggCount
+public import HaggSum
 public import CellContact
 public import CellContactLaw
 public import StackingGeometry
@@ -36,7 +36,7 @@ network. With Claude (Anthropic).
 
 namespace StackingGeometry
 
-open HaggCount CellContact
+open HaggSum CellContact
 
 theorem local_L (s1 s2 s3 : Bool) (r : ℤ × ℤ × ℤ) :
     TouchN (PL (sgn s1) (sgn s2) (sgn s3)) r ↔ r ∈ nbrL s1 s2 s3 := by
