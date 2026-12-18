@@ -1,6 +1,6 @@
 name = "PolytypeRules"
 version = "0.1.0"
-defaultTargets = ["HaggSum", "CellContact", "CellContactLaw", "StackingGeometry", "CellTouch", "NeighbourRule", "Challenge", "Solution"]
+defaultTargets = ["HaggSum", "HaggOEIS", "CellContact", "CellContactLaw", "StackingGeometry", "CellTouch", "NeighbourRule", "Challenge", "Solution"]
 
 [[require]]
 name = "mathlib"
@@ -9,6 +9,9 @@ rev = "v4.35.0-rc2"
 
 [[lean_lib]]
 name = "HaggSum"
+
+[[lean_lib]]
+name = "HaggOEIS"
 
 [[lean_lib]]
 name = "CellContact"
