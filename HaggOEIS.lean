@@ -165,6 +165,42 @@ theorem diamond_closed (n : ℕ) (hn : 1 ≤ n) :
       rw [show (m + 2) % 2 = m % 2 by omega]
       push_cast at this ⊢; linear_combination this
 
+/-! ## Every atom of every stacking in closed form -/
+
+theorem four_Fu (σ : ℤ → Bool) (k : ℕ) : 4 * (Fu σ k : ℤ) = (k : ℤ) ^ 2 - wU σ k ^ 2 := by
+  have h := cU_add σ k
+  rw [wU_eq]; unfold Fu; push_cast
+  have h' : ((cU σ true k : ℕ) : ℤ) + (cU σ false k : ℤ) = k := by exact_mod_cast h
+  rw [← h']; ring
+
+theorem four_Fd (σ : ℤ → Bool) (k : ℕ) : 4 * (Fd σ k : ℤ) = (k : ℤ) ^ 2 - wD σ k ^ 2 := by
+  have h := cD_add σ k
+  rw [wD_eq]; unfold Fd; push_cast
+  have h' : ((cD σ true k : ℕ) : ℤ) + (cD σ false k : ℤ) = k := by exact_mod_cast h
+  rw [← h']; ring
+
+theorem sq_halves (n : ℕ) : 4 * (((n / 2 : ℕ) : ℤ) ^ 2 + (((n + 1) / 2 : ℕ) : ℤ) ^ 2) = 2 * (n : ℤ) ^ 2 + 2 * ((n % 2 : ℕ) : ℤ) := by
+  rcases Nat.even_or_odd n with ⟨k, hk⟩ | ⟨k, hk⟩
+  · rw [show n / 2 = k by omega, show (n + 1) / 2 = k by omega, show n % 2 = 0 by omega, hk]; push_cast; ring
+  · rw [show n / 2 = k by omega, show (n + 1) / 2 = k + 1 by omega, show n % 2 = 1 by omega, hk]; push_cast; ring
+
+/-- **the count of a lower atom of any stacking in closed form** (`n ≥ 1`, `L = ⌊n/2⌋`, `R = ⌈n/2⌉`, `w`, `v` the running
+Hägg sums up and down): `4 S(n) = 12 n² − 3 (L² + R²) + 8 − w_L² − v_R²`; the same formula as Ryu Keonwoo's (2026) -/
+theorem count_closed_lower (σ : ℤ → Bool) (n : ℕ) (hn : 1 ≤ n) :
+    4 * (total σ 0 n : ℤ) = 12 * (n : ℤ) ^ 2 - 3 * (((n / 2 : ℕ) : ℤ) ^ 2 + (((n + 1) / 2 : ℕ) : ℤ) ^ 2) + 8 -
+      wU σ (n / 2) ^ 2 - wD σ ((n + 1) / 2) ^ 2 := by
+  rw [corollary_lower, Nat.cast_add, Nat.cast_add]
+  have hD := diamond_closed n hn; have hu := four_Fu σ (n / 2); have hd := four_Fd σ ((n + 1) / 2); have hs := sq_halves n
+  linear_combination hD + hu + hd + hs
+
+/-- the same for an upper atom, up and down exchanged -/
+theorem count_closed_upper (σ : ℤ → Bool) (n : ℕ) (hn : 1 ≤ n) :
+    4 * (total σ 1 n : ℤ) = 12 * (n : ℤ) ^ 2 - 3 * (((n / 2 : ℕ) : ℤ) ^ 2 + (((n + 1) / 2 : ℕ) : ℤ) ^ 2) + 8 -
+      wU σ ((n + 1) / 2) ^ 2 - wD σ (n / 2) ^ 2 := by
+  rw [corollary_upper, ← diamond_total, Nat.cast_add, Nat.cast_add]
+  have hD := diamond_closed n hn; have hu := four_Fu σ ((n + 1) / 2); have hd := four_Fd σ (n / 2); have hs := sq_halves n
+  linear_combination hD + hu + hd + hs
+
 /-! ## A401417 (6H, ABCACB): its generating function, conjectured on the OEIS, proved -/
 
 /-- a sum of six consecutive values of a function of period 6 -/
