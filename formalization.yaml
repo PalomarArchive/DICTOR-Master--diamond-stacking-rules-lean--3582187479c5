@@ -30,12 +30,12 @@ classification:
   msc2020: ["52C07", "05C12", "82D25"]
 
 sources:
-  - title: "SOURCE TITLE: the rule paper (to be filled in at its release)"
+  - title: "The Hägg Sum: A Counting Rule for the Coordination Sequences of the Atoms and Their Cells in Every Stacking of Diamond"
     authors:
       - "DICTO"
-    id: "doi:SOURCE-DOI"
+    id: "doi:10.5281/zenodo.25442871"
     type: "paper"
-    location: "https://doi.org/SOURCE-DOI"
+    location: "https://doi.org/10.5281/zenodo.25442871"
     relationship: "formalizes"
     note: >-
       Theorems 1 (Hägg sum rule), 2 (equal counts), 3 (neighbour rule) and 4
