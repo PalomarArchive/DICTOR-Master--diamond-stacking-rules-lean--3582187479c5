@@ -46,7 +46,7 @@ in Theorem 3 (they are read off the constructors of `Bond`); the summed count of
 ## Proof account
 
 Library modules (all in this repository): `HaggSum` (Minkowski sums of triangles, the hexagon count, walks in a layered
-network, Theorems 1, 2 and the Corollary for the network), `StackingGeometry` (the atoms as points; bonds are the pairs at
+network, Theorems 1, 2 and the Corollary for the network), `HaggOEIS` (the count of every atom of every stacking in closed form, Corollary 2, in the form first published by Ryu Keonwoo; cubic diamond in closed form; for OEIS A401417 the conjectured recurrence for n ≥ 15, the first terms and the generating-function numerator, proved), `StackingGeometry` (the atoms as points; bonds are the pairs at
 least distance; the counts carried to space), `CellContact` and `CellContactLaw` (the cell-contact network, its walk sets and
 the 3σ law with a certificate built for every stacking), `CellTouch` (cells that touch; the neighbour rule as a proposition;
 under it the walks from cell to touching cell are the network's), `NeighbourRule` (the proof of the neighbour rule: every
