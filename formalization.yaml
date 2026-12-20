@@ -16,7 +16,7 @@ project:
     within n steps of the network of touching cells form a hexagon whose size
     is fixed by two numbers per layer, valid for every n from the first
     arrival on (the 3σ law). This formalises Theorems 1 to 4 and the Corollary
-    of DICTO's rule paper.
+    of DICTO's paper The Hägg Sum (Paper #138).
   authors:
     - "DICTO"
   license: "Apache-2.0"
@@ -121,7 +121,7 @@ review:
   reviewers:
     - "none"
   notes: >-
-    The statement file was compared with the rule paper (correspondence table
+    The statement file was compared with the paper (correspondence table
     in README.md) and checked again by an AI model (Claude Fable) for statement strength; it has not had human peer review.
 
 alignment:

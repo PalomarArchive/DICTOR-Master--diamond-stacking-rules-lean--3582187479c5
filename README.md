@@ -1,6 +1,6 @@
 # The Hägg Sum Rule, the Neighbour Rule and the Cell-Contact Rule for the c/h Stackings, in Lean
 
-A Lean 4 / Mathlib formalisation of **Theorems 1 to 4 and the Corollary of DICTO's rule paper** on the tetrahedral (diamond-type)
+A Lean 4 / Mathlib formalisation of **Theorems 1 to 4 and the Corollary of DICTO's paper The Hägg Sum (Paper #138)** on the tetrahedral (diamond-type)
 c/h stackings (*The Hägg Sum: A Counting Rule for the Coordination Sequences of the Atoms and Their Cells in Every Stacking of Diamond*, DICTO, Paper #138, 2026, DICTO DOI: 10.5281/zenodo.25442871; see `formalization.yaml`).
 
 Author and maintainer: DICTO. The Lean code was written with an AI agent (Claude Code); see `formalization.yaml`, section
