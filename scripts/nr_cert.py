@@ -15,7 +15,7 @@ atom, so only atoms at squared distance <= 41 matter, and these lie in six layer
 CONTROLS (all must pass): every certificate is re-checked exactly; the totals 16/14/13/11; and, with --control, the 192 windows x 2
 atoms = 384 exact cells of cc_nbr_proof.py are recomputed and compared: the atoms at squared distance <= 41 must be K and the atoms
 whose plane carries a face must be N, for the local case of each cell.
-With Claude (Anthropic). Usage: nr_cert.py OUTDIR [--control]   (run where compute is allowed)"""
+With Claude (Anthropic). Usage: nr_cert.py OUTDIR [--control]   (--control needs atomcell_exact.py of the paper's study, not included in this entry)"""
 import sys, os, json, itertools
 from fractions import Fraction as Fr
 

@@ -39,15 +39,12 @@ Its atoms are explicit points of space (`StackingGeometry.pos`); two different a
 | Theorem 3 | `StackingGeometry.neighbour_rule` |
 | Theorem 4 | `CellContact.three_sigma_layer`, `StackingGeometry.touch_ball_all` |
 
-Not formalised as separate statements: the numbers of neighbours (16, 14, 13 or 11) and their dependence on three letters
-in Theorem 3 (they are read off the constructors of `Bond`); the summed count of Theorem 4 over the layers (in the library:
-`CellContact.ball_count`, not part of this entry); Proposition 5.
+Not among the compared statements: the numbers of neighbours (16, 14, 13 or 11) and their dependence on three letters in Theorem 3 (not stated in Lean; they are read off the constructors of `Bond`); the summed count of Theorem 4 over the layers (in the library: `CellContact.ball_count`, `count_succ`, `StackingGeometry.touch_count_all`); Corollary 2 and the A401417 statements (in the library: `HaggOEIS`); Proposition 5 (in the library: `CellContact.ball_total`, `count_eq_of_sums`). Open, as in Section 5 of the paper: the exact condition, in the letters of the stackings, for two cell-contact sequences to coincide; in the arrival sums it is `CellContact.count_eq_iff` (library, not compared).
 
 ## Proof account
 
 Library modules (all in this repository): `HaggSum` (Minkowski sums of triangles, the hexagon count, walks in a layered
-network, Theorems 1, 2 and the Corollary for the network), `HaggOEIS` (the count of every atom of every stacking in closed form, Corollary 2, in the form first published by Ryu Keonwoo; cubic diamond in closed form; for OEIS A401417 the conjectured recurrence for n ≥ 15, the first terms and the generating-function numerator, proved), `StackingGeometry` (the atoms as points; bonds are the pairs at
-least distance; the counts carried to space), `CellContact` and `CellContactLaw` (the cell-contact network, its walk sets and
+network, Theorems 1, 2 and the Corollary for the network), `HaggOEIS` (in the library and built, but not imported by `Solution.lean` and not among the compared theorems: Corollary 2 for the layered network of `HaggSum`, the count of an atom of layer 0 or 1 in closed form for any sign sequence and n ≥ 1, in the form first published by Ryu Keonwoo; cubic diamond in closed form for n ≥ 1; for the atom of OEIS A401417 the conjectured recurrence for n ≥ 15, the first 15 terms and the generating-function numerator, proved; these are not carried to the points of space), `StackingGeometry` (the atoms as points; bonds are the pairs at the least distance; the counts carried to space), `CellContact` and `CellContactLaw` (the cell-contact network, its walk sets and
 the 3σ law with a certificate built for every stacking), `CellTouch` (cells that touch; the neighbour rule as a proposition;
 under it the walks from cell to touching cell are the network's), `NeighbourRule` (the proof of the neighbour rule: every
 point of space is within squared distance `41/4` of an atom, so only atoms at squared distance at most `41` can share a face;
@@ -59,7 +56,7 @@ three `layer_*` theorems, the `*_any` theorems (renumbering the bilayers, `total
 ## Checking
 
 `lake build`, then `scripts/verify-comparator.sh` (Lean's kernel and the toolchain's independent kernels NanoDa and con-ron).
-Axioms: `propext`, `Classical.choice`, `Quot.sound` only; no `sorry`, `native_decide` or `decide` in the proofs.
+Axioms: `propext`, `Classical.choice`, `Quot.sound` only; no `sorry` or `native_decide` in any module; no `decide` in the proofs of the compared theorems (the modules imported by `Solution.lean`). `HaggOEIS`, which `Solution.lean` does not import, uses the kernel tactic `decide` on five closed finite statements.
 
 Submission, when the author decides: <https://submit.palomar-registry.org/>.
 
