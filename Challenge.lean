@@ -123,7 +123,9 @@ steps of the atom at `0` of layer `t0`. -/
 def Ball (e : ℤ → Bool) (t0 : ℤ) (n : ℕ) : Set (ℤ × ℤ × ℤ) := {a | Within e t0 n a.1 a.2}
 
 /-- The 3 sigma law with the two numbers under `∃`: for every stacking, start and layer there are `d` and `κ` such that
-the layer is reached exactly from step `d` on, and from then on the atoms within `n` steps are the hexagon of size `2n - κ`. -/
+the layer is reached exactly from step `d` on, and from then on the atoms within `n` steps are the hexagon `S Tri negTri p q`
+with `p + q = 2n - κ` and `p - q = w t - w t0` (the signed Hägg potential difference between the start layer and layer `t`);
+its number of atoms, `T_{p+q+1} + pq`, uses both. -/
 theorem three_sigma_layer (e : ℤ → Bool) (t0 t : ℤ) :
     ∃ d κ : ℕ, ∀ n : ℕ,
       (n < d → ∀ x, ¬ Within e t0 n t x) ∧
@@ -222,7 +224,8 @@ theorem coordination_upper_any (e : ℤ → Bool) {a0 : ℤ × ℤ × ℤ} (ha0 
   sorry
 
 /-- **Theorem 2, two lower atoms of any layers and stackings**: the same number of atoms at every bond distance if and only if
-the running sums of the Hägg signs read from the two atoms agree up to sign, going up and going down. -/
+the running sums of the Hägg signs read from the two atoms have equal absolute values at every prefix length,
+going up and going down (compared length by length; no single sign is fixed for the whole sequence). -/
 theorem equal_counts_lower_any (e e' : ℤ → Bool) {a0 a0' : ℤ × ℤ × ℤ} (ha0 : IsAtom e a0) (ha0' : IsAtom e' a0')
     (h0 : a0.1 % 2 = 0) (h0' : a0'.1 % 2 = 0) :
     (∀ n, (Shell e a0 n).ncard = (Shell e' a0' n).ncard) ↔
@@ -238,7 +241,8 @@ theorem equal_counts_upper_any (e e' : ℤ → Bool) {a0 a0' : ℤ × ℤ × ℤ
         (∀ k, (wD (seen e a0) k).natAbs = (wD (seen e' a0') k).natAbs) := by
   sorry
 
-/-- **Theorem 2, a lower and an upper atom**: up and down exchanged. -/
+/-- **Theorem 2, a lower and an upper atom**: the same, with the absolute running sums compared at every prefix length
+and the directions exchanged (up of the one against down of the other). -/
 theorem equal_counts_opposite_any (e e' : ℤ → Bool) {a0 a0' : ℤ × ℤ × ℤ} (ha0 : IsAtom e a0) (ha0' : IsAtom e' a0')
     (h0 : a0.1 % 2 = 0) (h0' : a0'.1 % 2 = 1) :
     (∀ n, (Shell e a0 n).ncard = (Shell e' a0' n).ncard) ↔

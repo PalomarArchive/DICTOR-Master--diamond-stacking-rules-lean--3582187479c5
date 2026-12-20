@@ -18,14 +18,15 @@ Its atoms are explicit points of space (`StackingGeometry.pos`); two different a
 * **Corollary** (`coordination_lower_any`, `coordination_upper_any`). The count of an atom is cubic diamond's plus the products of
   the numbers of + and − signs up and down.
 * **Theorem 2** (`equal_counts_lower_any`, `equal_counts_upper_any`, `equal_counts_opposite_any`). Two atoms count alike at every
-  distance if and only if their running Hägg sums, read from each atom (`seen`), agree up to sign (up and down exchanged for
-  a lower and an upper atom). Both hold for atoms of every layer.
+  distance if and only if their running Hägg sums, read from each atom (`seen`), have equal absolute values at every prefix length (compared length by length, so no single sign
+  relates the whole sequences; up and down exchanged for a lower and an upper atom). Both hold for atoms of every layer.
 * **Theorem 3, the neighbour rule** (`neighbour_rule`). In every stacking the Voronoi cells of two atoms touch (some point is
   equally far from both and strictly farther from every other atom; this is the definition used) exactly along the steps of the cell-contact network
   (`ContactStep`: the six neighbours in the layer, or a `Bond` of the network).
 * **Theorem 4, the cell-contact rule** (`three_sigma_layer`, `touch_ball_all`). In every stacking, for every start and layer
   `t` there are `d`, `κ` such that layer `t` is reached exactly from step `d` on, and from then on its atoms within `n` steps
-  are the hexagon `S Tri negTri p q` with `p + q = 2n − κ`, `p − q = w(t) − w(t0)`, of size `T_{p+q+1} + pq` (the 3σ law);
+  are the hexagon `S Tri negTri p q` with `p + q = 2n − κ`, `p − q = w(t) − w(t0)`, with `T_{p+q+1} + pq` atoms (the 3σ law: `d` and `κ` fix when the layer is
+  reached and `p + q`; the Hägg potential difference fixes `p − q`, so layers with the same `d`, `κ` can have different counts);
   and the atoms within `n` steps from cell to touching cell of space are exactly these.
 
 ## Correspondence with the paper

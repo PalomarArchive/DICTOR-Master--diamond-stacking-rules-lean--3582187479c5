@@ -92,7 +92,8 @@ theorem coordination_upper_any (e : ℤ → Bool) {a0 : ℤ × ℤ × ℤ} (ha0 
   rfl
 
 /-- **Theorem 2, two lower atoms of any layers and stackings**: the same number of atoms at every bond distance if and only if
-the running sums of the Hägg signs read from the two atoms agree up to sign, going up and going down. -/
+the running sums of the Hägg signs read from the two atoms have equal absolute values at every prefix length,
+going up and going down (compared length by length; no single sign is fixed for the whole sequence). -/
 theorem equal_counts_lower_any (e e' : ℤ → Bool) {a0 a0' : ℤ × ℤ × ℤ} (ha0 : IsAtom e a0) (ha0' : IsAtom e' a0')
     (h0 : a0.1 % 2 = 0) (h0' : a0'.1 % 2 = 0) :
     (∀ n, (Shell e a0 n).ncard = (Shell e' a0' n).ncard) ↔

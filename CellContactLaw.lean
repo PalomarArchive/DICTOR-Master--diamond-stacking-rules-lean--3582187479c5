@@ -704,7 +704,9 @@ theorem arrive_iff (e : ℤ → Bool) (t0 : ℤ) (n : ℕ) (t : ℤ) :
     exact h.1 (by omega) x hx
 
 /-- The 3 sigma law with the two numbers under `∃`: for every stacking, start and layer there are `d` and `κ` such that
-the layer is reached exactly from step `d` on, and from then on the atoms within `n` steps are the hexagon of size `2n - κ`. -/
+the layer is reached exactly from step `d` on, and from then on the atoms within `n` steps are the hexagon `S Tri negTri p q`
+with `p + q = 2n - κ` and `p - q = w t - w t0` (the signed Hägg potential difference between the start layer and layer `t`);
+its number of atoms, `T_{p+q+1} + pq`, uses both. -/
 theorem three_sigma_layer (e : ℤ → Bool) (t0 t : ℤ) :
     ∃ d κ : ℕ, ∀ n : ℕ,
       (n < d → ∀ x, ¬ Within e t0 n t x) ∧

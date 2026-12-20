@@ -496,7 +496,8 @@ theorem coordination_upper (e : ℤ → Bool) {a0 : ℤ × ℤ × ℤ} (ha0 : Is
   rw [shell_ncard e ha0, shell_ncard cubic hb0, h0, g0, sig_cubic, corollary_upper]
 
 /-- **Theorem 2 for the points, two lower atoms** (each in layer `0` of its stacking): the same number of atoms at every
-bond distance if and only if the running sums of the Hägg signs agree up to sign, going up and going down. -/
+bond distance if and only if the running sums of the Hägg signs have equal absolute values at every prefix length, going up
+and going down. -/
 theorem equal_counts_lower (e e' : ℤ → Bool) {a0 a0' : ℤ × ℤ × ℤ} (ha0 : IsAtom e a0) (ha0' : IsAtom e' a0')
     (h0 : a0.1 = 0) (h0' : a0'.1 = 0) :
     (∀ n, (Shell e a0 n).ncard = (Shell e' a0' n).ncard) ↔
