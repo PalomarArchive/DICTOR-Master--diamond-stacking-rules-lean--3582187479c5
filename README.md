@@ -1,7 +1,7 @@
 # The Hägg Sum Rule, the Neighbour Rule and the Cell-Contact Rule for the c/h Stackings, in Lean
 
 A Lean 4 / Mathlib formalisation of **Theorems 1 to 4 and the Corollary of DICTO's paper The Hägg Sum (Paper #138)** on the tetrahedral (diamond-type)
-c/h stackings (*The Hägg Sum: A Counting Rule for the Coordination Sequences of the Atoms and Their Cells in Every Stacking of Diamond*, DICTO, Paper #138, 2026, DICTO DOI: 10.5281/zenodo.25442871; see `formalization.yaml`).
+c/h stackings, with the answer to the question its last line left open (the sequences of all atoms fix the stacking) (*The Hägg Sum: A Counting Rule for the Coordination Sequences of the Atoms and Their Cells in Every Stacking of Diamond*, DICTO, Paper #138, 2026, DICTO DOI: 10.5281/zenodo.25442871; see `formalization.yaml`).
 
 Author and maintainer: DICTO. The Lean code was written with an AI agent (Claude Code); see `formalization.yaml`, section
 `automation`.
@@ -28,6 +28,11 @@ Its atoms are explicit points of space (`StackingGeometry.pos`); two different a
   are the hexagon `S Tri negTri p q` with `p + q = 2n − κ`, `p − q = w(t) − w(t0)`, with `T_{p+q+1} + pq` atoms (the 3σ law: `d` and `κ` fix when the layer is
   reached and `p + q`; the Hägg potential difference fixes `p − q`, so layers with the same `d`, `κ` can have different counts);
   and the atoms within `n` steps from cell to touching cell of space are exactly these.
+* **The sequences of all atoms fix the stacking** (`HaggAllAtoms.atoms_fix_polytype`). A periodic stacking is its Hägg word
+  `s` (signs `±1`) with a running sum `S`; by Theorem 2 the coordination sequence of the atom at layer `i` gives exactly its
+  up-sums `|S(i+k) − S(i)|` and down-sums `|S(i) − S(i−k)|`. If two stackings, of any periods, have the same set of these
+  sequences over all their atoms, then one word is the other shifted, possibly turned over, possibly with every sign changed.
+  The control `control_no_sign_change` shows that the sign change cannot be dropped: `+++…` and `−−−…` have the same data.
 
 ## Correspondence with the paper
 
@@ -39,6 +44,7 @@ Its atoms are explicit points of space (`StackingGeometry.pos`); two different a
 | The atoms in space | `StackingGeometry.dist_sq`, `three_le_dist` |
 | Theorem 3 | `StackingGeometry.neighbour_rule` |
 | Theorem 4 | `CellContact.three_sigma_layer`, `StackingGeometry.touch_ball_all` |
+| Last line (all atoms' sequences) | `HaggAllAtoms.atoms_fix_polytype`, `control_no_sign_change` |
 
 Not among the compared statements: the numbers of neighbours (16, 14, 13 or 11) and their dependence on three letters in Theorem 3 (not stated in Lean; they are read off the constructors of `Bond`); the summed count of Theorem 4 over the layers (in the library: `CellContact.ball_count`, `count_succ`, `StackingGeometry.touch_count_all`); Corollary 2 and the A401417 statements (in the library: `HaggOEIS`); Proposition 5 (in the library: `CellContact.ball_total`, `count_eq_of_sums`). Open, as in Section 5 of the paper: the exact condition, in the letters of the stackings, for two cell-contact sequences to coincide; in the arrival sums it is `CellContact.count_eq_iff` (library, not compared).
 
@@ -50,8 +56,12 @@ the 3σ law with a certificate built for every stacking), `CellTouch` (cells tha
 under it the walks from cell to touching cell are the network's), `NeighbourRule` (the proof of the neighbour rule: every
 point of space is within squared distance `41/4` of an atom, so only atoms at squared distance at most `41` can share a face;
 these lie in six layers fixed by three signs, which leaves sixteen local cases, each decided by explicit witness points and
-Farkas refutations on at most three places, checked by `norm_num` and `linarith`; the case files are written by `scripts/nr_cert.py`). `Challenge.lean` copies the
-library definitions unchanged in the same namespaces; `Solution.lean` imports the library and adds `ShellLayer`, `seen`, the
+Farkas refutations on at most three places, checked by `norm_num` and `linarith`; the case files are written by `scripts/nr_cert.py`), `HaggAllAtoms` (the
+sequences of all atoms fix the stacking: a component is chosen from the data alone, one that never returns to 0 or one that
+reaches the largest value of all the data; such a component never changes sign, so its differences read off the word; the
+running sum drifts (some atom never returns to 0) or is bounded (an atom at a lowest or highest point reaches the range),
+so such a component exists; two readings of one component are then joined by periodicity). `Challenge.lean` copies the
+library definitions unchanged in the same namespaces; `Solution.lean` imports the library (with `HaggAllAtoms`) and adds `ShellLayer`, `seen`, the
 three `layer_*` theorems, the `*_any` theorems (renumbering the bilayers, `total_shift`) and `touch_ball_all`.
 
 ## Checking

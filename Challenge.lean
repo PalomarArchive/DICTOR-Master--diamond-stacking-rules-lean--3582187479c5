@@ -8,7 +8,7 @@ public import Mathlib
 # The Hägg sum rule, the neighbour rule and the cell-contact rule for the c/h stackings (statements)
 
 Statement surface: definitions and theorem statements only, every proof `sorry`; the proofs are in `Solution.lean` (the library
-modules `HaggSum`, `CellContact`, `CellContactLaw`, `StackingGeometry`, `CellTouch`, `NeighbourRule`). The definitions are
+modules `HaggSum`, `CellContact`, `CellContactLaw`, `StackingGeometry`, `CellTouch`, `NeighbourRule`, `HaggAllAtoms`). The definitions are
 copied unchanged from the library, in the same namespaces (`ShellLayer` and `seen`: from `Solution.lean`).
 
 With Claude (Anthropic).
@@ -295,3 +295,44 @@ theorem touch_ball_all (e : ℤ → Bool) {a0 : ℤ × ℤ × ℤ} (ha0 : IsAtom
   sorry
 
 end StackingGeometry
+
+namespace HaggAllAtoms
+
+/-! ## The atoms' sequences fix the stacking
+
+A stacking as its Hägg word `s : ℤ → ℤ` (signs `±1`, periodic) with a running sum `S`; by Theorem 2 the coordination
+sequence of the atom at layer `i` gives exactly its up-sums `W S i` and down-sums `V S i`. `D S` is the set of all these
+sequences, over all atoms. -/
+
+/-- A Hägg word: signs ±1, periodic with some positive period. -/
+def IsWord (s : ℤ → ℤ) : Prop :=
+  (∀ j, s j = 1 ∨ s j = -1) ∧ ∃ n : ℤ, 0 < n ∧ ∀ j, s (j + n) = s j
+
+/-- `S` is a running sum of `s`. -/
+def IsRunSum (s S : ℤ → ℤ) : Prop := ∀ j, S (j + 1) - S j = s (j + 1)
+
+/-- Up-sums of the atom at layer `i`. -/
+def W (S : ℤ → ℤ) (i : ℤ) (k : ℕ) : ℤ := |S (i + k) - S i|
+
+/-- Down-sums of the atom at layer `i`. -/
+def V (S : ℤ → ℤ) (i : ℤ) (k : ℕ) : ℤ := |S i - S (i - k)|
+
+/-- The data: the set of all atoms' sequences, up and down. -/
+def D (S : ℤ → ℤ) : Set (ℕ → ℤ) := {f | ∃ i, f = W S i ∨ f = V S i}
+
+/-- **The atoms' sequences fix the stacking.** All atoms' sequences together (as a set) fix the stacking up to shift,
+turning over and changing every sign, whatever the two periods. -/
+theorem atoms_fix_polytype {s t S T : ℤ → ℤ} (hs : IsWord s) (ht : IsWord t)
+    (hS : IsRunSum s S) (hT : IsRunSum t T) (hD : D S = D T) :
+    ∃ c : ℤ, ∃ ε ∈ ({1, -1} : Set ℤ),
+      (∀ j, t j = ε * s (c + j)) ∨ (∀ j, t j = ε * s (c - j)) := by
+  sorry
+
+/-- **Control**: the variant without the sign change (ε = 1 only) is false: the words `+++…` (3C) and `−−−…` have the
+same data, but neither is a shift or a turning-over of the other. -/
+theorem control_no_sign_change : ¬ ∀ s t S T : ℤ → ℤ, IsWord s → IsWord t →
+    IsRunSum s S → IsRunSum t T → D S = D T →
+    ∃ c : ℤ, (∀ j, t j = s (c + j)) ∨ (∀ j, t j = s (c - j)) := by
+  sorry
+
+end HaggAllAtoms

@@ -14,7 +14,9 @@
     "StackingGeometry.equal_counts_upper_any",
     "StackingGeometry.equal_counts_opposite_any",
     "StackingGeometry.neighbour_rule",
-    "StackingGeometry.touch_ball_all"
+    "StackingGeometry.touch_ball_all",
+    "HaggAllAtoms.atoms_fix_polytype",
+    "HaggAllAtoms.control_no_sign_change"
   ],
   "definition_names": [],
   "permitted_axioms": [
