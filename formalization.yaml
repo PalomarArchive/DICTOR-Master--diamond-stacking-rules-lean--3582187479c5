@@ -124,7 +124,7 @@ automation:
         builds and negative controls.
   spend_usd: "subscription-based"
   notes: >-
-    DICTO asked the question and directed the work; the Lean statements and
+    DICTO set the question and directed the work; the Lean statements and
     proofs were written by the agent. Every milestone was checked by a clean
     Lake build and by #print axioms (only propext, Classical.choice and
     Quot.sound). No independent human line-by-line audit of the Lean code has
@@ -218,7 +218,7 @@ alignment:
       lean: "StackingGeometry.touch_count_3C"
       module: "Challenge"
       status: "proved"
-      note: "For every atom and every n ≥ 1; with touch_count_zero, the same for 2H, 4H and 6H (touch_count_2H, touch_count_hex4H, touch_count_cub4H, touch_count_a6H, touch_count_b6H, touch_count_h6H, touch_start_h6H) and seven controls."
+      note: "For every atom and every n ≥ 1; with touch_count_zero, the same for 2H, 4H and 6H (touch_count_2H, touch_count_hex4H, touch_count_cub4H, touch_count_a6H, touch_count_b6H; touch_count_h6H for n ≥ 6, with touch_start_h6H for n = 1 to 5) and seven controls."
 
 acknowledgements: >-
   Mathlib and the Lean FRO toolchain; the Palomar template. Mathematical credits as listed under sources: Conway and Sloane (1997, §4) for the Minkowski-sum mechanism and the hexagon count; the Hägg notation (1943) and Jagodzinski's letters (1949). Independent work, credited as in the paper: Ryu Keonwoo (GitHub repository aircloud09/a403005, 18 December 2026) first proved in Lean the general formula of Corollary 2, in the form that module HaggOEIS states; Sai Arun Gunuganti's note on 6H (Zenodo, 14 December 2026) used the height-slicing method.
