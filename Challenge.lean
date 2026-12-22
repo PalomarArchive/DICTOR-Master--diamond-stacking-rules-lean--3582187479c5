@@ -9,7 +9,7 @@ public import Mathlib
 
 Statement surface: definitions and theorem statements only, every proof `sorry`; the proofs are in `Solution.lean` (the library
 modules `HaggSum`, `CellContact`, `CellContactLaw`, `StackingGeometry`, `CellTouch`, `NeighbourRule`, `HaggAllAtoms`,
-`CellContactClosed`). The definitions are
+`CellContactClosed`, `CellFace`). The definitions are
 copied unchanged from the library, in the same namespaces (`ShellLayer` and `seen`: from `Solution.lean`).
 
 With Claude (Anthropic).
@@ -293,6 +293,49 @@ atoms of `CellContact.Ball` (the walks of the cell-contact network), moved to `a
 this gives their number. -/
 theorem touch_ball_all (e : ℤ → Bool) {a0 : ℤ × ℤ × ℤ} (ha0 : IsAtom e a0) (n : ℕ) :
     TouchBall e a0 n = (fun b : ℤ × ℤ × ℤ => (b.1, a0.2 + b.2)) '' Ball e a0.1 n := by
+  sorry
+
+/-- The Voronoi cell of the atom `a`: the points of space at least as close to `a` as to every atom of the stacking. -/
+def VCell (e : ℤ → Bool) (a : ℤ × ℤ × ℤ) : Set (EuclideanSpace ℝ (Fin 3)) :=
+  {x | ∀ b, IsAtom e b → dist x (pos a) ≤ dist x (pos b)}
+
+/-- The Voronoi cells of the atoms `a`, `a'` share a two-dimensional face: the atoms are different atoms of the stacking and
+the common part of the two cells has nonempty interior relative to the bisector plane of the two atoms. -/
+def ShareFace (e : ℤ → Bool) (a a' : ℤ × ℤ × ℤ) : Prop :=
+  IsAtom e a ∧ IsAtom e a' ∧ a ≠ a' ∧
+    (interior (((↑) : AffineSubspace.perpBisector (pos a) (pos a') → EuclideanSpace ℝ (Fin 3)) ⁻¹'
+      (VCell e a ∩ VCell e a'))).Nonempty
+
+/-- **The common part of two cells lies in the bisector plane** of the two atoms. -/
+theorem cells_inter_subset (e : ℤ → Bool) {a a' : ℤ × ℤ × ℤ} (ha : IsAtom e a) (ha' : IsAtom e a') :
+    VCell e a ∩ VCell e a' ⊆ AffineSubspace.perpBisector (pos a) (pos a') := by
+  sorry
+
+/-- **Touching cells are cells sharing a two-dimensional face**, for the atoms of every stacking. -/
+theorem cellsTouch_iff_shareFace (e : ℤ → Bool) (a a' : ℤ × ℤ × ℤ) : CellsTouch e a a' ↔ ShareFace e a a' := by
+  sorry
+
+/-- **The neighbour rule in the face form** (Theorem 3 of the rule paper as worded), for every stacking: from every atom, the
+Voronoi cells share a two-dimensional face exactly along the steps of the cell-contact network. -/
+theorem neighbour_rule_face (e : ℤ → Bool) :
+    ∀ a a', IsAtom e a → (ShareFace e a a' ↔ ContactStep e a a') := by
+  sorry
+
+/-- The cells of two bonded atoms (at the least distance, `3`) share a two-dimensional face, in every stacking. -/
+theorem face_of_bond (e : ℤ → Bool) {a a' : ℤ × ℤ × ℤ} (ha : IsAtom e a) (ha' : IsAtom e a')
+    (h : dist (pos a) (pos a') = 3) : ShareFace e a a' := by
+  sorry
+
+/-- Control: the clause `a ≠ a'` of `ShareFace` cannot be dropped. The bisector plane of `a` with itself is all of space and
+the cell of an atom has nonempty interior, so without the clause every cell would share a face with itself. -/
+theorem control_face_self (e : ℤ → Bool) {a : ℤ × ℤ × ℤ} (ha : IsAtom e a) :
+    (interior (((↑) : AffineSubspace.perpBisector (pos a) (pos a) → EuclideanSpace ℝ (Fin 3)) ⁻¹'
+      (VCell e a ∩ VCell e a))).Nonempty := by
+  sorry
+
+/-- Control: the cell of an atom shares no face with the cell of the atom two places along a line in its layer; the atom
+between them is nearer to every point equally far from the two. So `ShareFace` does not hold for every pair of atoms. -/
+theorem control_face_line (e : ℤ → Bool) {a : ℤ × ℤ × ℤ} (ha : IsAtom e a) : ¬ ShareFace e a (a.1, a.2 + (2, 4)) := by
   sorry
 
 end StackingGeometry

@@ -18,8 +18,8 @@ cell are the walks of `CellContact`, so that every count of `CellContactLaw` is 
 
 * `CellsTouch e a a'`: the two atoms are different and some point of space is equally far from both and strictly farther from
   every other atom of the stacking. For a set of points with a least distance this is the same as: the two Voronoi cells
-  share a face (a two-dimensional piece of the plane between the two atoms). That equivalence is not proved here; `CellsTouch`
-  is the definition used.
+  share a face (a two-dimensional piece of the plane between the two atoms); that equivalence is proved in `CellFace`
+  (`cellsTouch_iff_shareFace`).
 * `bond_touch`: **proved for every stacking**: the cells of two bonded atoms touch (the middle of the bond is the point).
 * `ContactStep e a a'`: a step of the network of `CellContact`, between atoms in coordinates: to one of the six neighbours
   in the layer, or along a `CellContact.Bond` of kind `(p, q)` by an element of `S Tri negTri p q`.

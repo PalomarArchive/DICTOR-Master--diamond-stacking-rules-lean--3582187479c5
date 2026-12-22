@@ -20,9 +20,16 @@ Its atoms are explicit points of space (`StackingGeometry.pos`); two different a
 * **Theorem 2** (`equal_counts_lower_any`, `equal_counts_upper_any`, `equal_counts_opposite_any`). Two atoms count alike at every
   distance if and only if their running Hägg sums, read from each atom (`seen`), have equal absolute values at every prefix length (compared length by length, so no single sign
   relates the whole sequences; up and down exchanged for a lower and an upper atom). Both hold for atoms of every layer.
-* **Theorem 3, the neighbour rule** (`neighbour_rule`). In every stacking the Voronoi cells of two atoms touch (some point is
-  equally far from both and strictly farther from every other atom; this is the definition used) exactly along the steps of the cell-contact network
-  (`ContactStep`: the six neighbours in the layer, or a `Bond` of the network).
+* **Theorem 3, the neighbour rule** (`neighbour_rule`, `neighbour_rule_face`). In every stacking the Voronoi cells of two atoms touch (some point is
+  equally far from both and strictly farther from every other atom, `CellsTouch`) exactly along the steps of the cell-contact network
+  (`ContactStep`: the six neighbours in the layer, or a `Bond` of the network). Touching is the same as sharing a two-dimensional
+  face (`cellsTouch_iff_shareFace`): `VCell e a` is the Voronoi cell of `a` (the points at least as close to `a` as to every
+  atom), and `ShareFace e a a'` says that the common part of the two cells has nonempty interior relative to the bisector plane
+  of the two atoms (`AffineSubspace.perpBisector`), the common part always lying in that plane (`cells_inter_subset`); so
+  `neighbour_rule_face` states Theorem 3 as worded: two cells share a face exactly along the steps of the network. Also
+  `face_of_bond` (bonded atoms share a face) and two controls: `control_face_self` (without the clause `a ≠ a'` every cell
+  would share a face with itself) and `control_face_line` (an atom and the atom two places along a line in its layer share no
+  face).
 * **Theorem 4, the cell-contact rule** (`three_sigma_layer`, `touch_ball_all`). In every stacking, for every start and layer
   `t` there are `d`, `κ` such that layer `t` is reached exactly from step `d` on, and from then on its atoms within `n` steps
   are the hexagon `S Tri negTri p q` with `p + q = 2n − κ`, `p − q = w(t) − w(t0)`, with `T_{p+q+1} + pq` atoms (the 3σ law: `d` and `κ` fix when the layer is
@@ -52,7 +59,7 @@ Its atoms are explicit points of space (`StackingGeometry.pos`); two different a
 | Corollary | `StackingGeometry.coordination_lower_any`, `coordination_upper_any` |
 | Theorem 2 | `StackingGeometry.equal_counts_lower_any`, `equal_counts_upper_any`, `equal_counts_opposite_any` |
 | The atoms in space | `StackingGeometry.dist_sq`, `three_le_dist` |
-| Theorem 3 | `StackingGeometry.neighbour_rule` |
+| Theorem 3 | `StackingGeometry.neighbour_rule`; in the face form `neighbour_rule_face`, with `cellsTouch_iff_shareFace`, `cells_inter_subset`, `face_of_bond`, `control_face_self`, `control_face_line` |
 | Theorem 4 | `CellContact.three_sigma_layer`, `StackingGeometry.touch_ball_all` |
 | Last line (all atoms' sequences) | `HaggAllAtoms.atoms_fix_polytype`, `control_no_sign_change` |
 | Section 6 (cross-checks), cell contacts of cubic diamond (20n² − 10n + 6), and the same for 2H, 4H, 6H | `StackingGeometry.touch_count_3C`, `touch_count_2H`, `touch_count_hex4H`, `touch_count_cub4H`, `touch_count_a6H`, `touch_count_b6H`, `touch_count_h6H`, `touch_start_h6H`, `touch_count_zero`, and the seven `control_*` |
@@ -71,8 +78,12 @@ Farkas refutations on at most three places, checked by `norm_num` and `linarith`
 sequences of all atoms fix the stacking: a component is chosen from the data alone, one that never returns to 0 or one that
 reaches the largest value of all the data; such a component never changes sign, so its differences read off the word; the
 running sum drifts (some atom never returns to 0) or is bounded (an atom at a lowest or highest point reaches the range),
-so such a component exists; two readings of one component are then joined by periodicity), `CellContactClosed` (the closed forms: the step of the table of arrival steps and costs commutes with adding constants (`next_shift`), so for a periodic word the table is periodic up to added constants (`run_periodic`); the layers first reached at each step, their costs and Hägg sums are then explicit, and `CellContactLaw.four_count_succ` gives the count as a quadratic on each residue class; cubic diamond and lonsdaleite are written by hand in `CellContactClosed/Base.lean`; for 4H and 6H the tables and layer lists were found by a script and written out as Lean text in `CellContactClosed/H4.lean`, `H6a.lean`, `H6b.lean`, `H6h.lean`, where `omega`, `ring` and `rfl` check every line). `Challenge.lean` copies the
-library definitions unchanged in the same namespaces; `Solution.lean` imports the library (with `HaggAllAtoms` and `CellContactClosed`) and adds `ShellLayer`, `seen`, the
+so such a component exists; two readings of one component are then joined by periodicity), `CellContactClosed` (the closed forms: the step of the table of arrival steps and costs commutes with adding constants (`next_shift`), so for a periodic word the table is periodic up to added constants (`run_periodic`); the layers first reached at each step, their costs and Hägg sums are then explicit, and `CellContactLaw.four_count_succ` gives the count as a quadratic on each residue class; cubic diamond and lonsdaleite are written by hand in `CellContactClosed/Base.lean`; for 4H and 6H the tables and layer lists were found by a script and written out as Lean text in `CellContactClosed/H4.lean`, `H6a.lean`, `H6b.lean`, `H6h.lean`, where `omega`, `ring` and `rfl` check every line), `CellFace` (Voronoi cells and faces: near a point lie only finitely many
+atoms (`near_finite`), so a point where exactly the two atoms are nearest is the centre of a disc of the bisector plane inside
+both cells; conversely, at the centre of such a disc a third atom as near would make the difference of squared distances, an
+affine function nonnegative on the disc and zero at its centre, vanish on the disc, which puts the third atom at one of the two
+(`no_tie`)). `Challenge.lean` copies the
+library definitions unchanged in the same namespaces; `Solution.lean` imports the library (with `HaggAllAtoms`, `CellContactClosed` and `CellFace`) and adds `ShellLayer`, `seen`, the
 three `layer_*` theorems, the `*_any` theorems (renumbering the bilayers, `total_shift`) and `touch_ball_all`.
 
 ## Checking

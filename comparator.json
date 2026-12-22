@@ -32,7 +32,13 @@
     "StackingGeometry.control_cub4H",
     "StackingGeometry.control_a6H",
     "StackingGeometry.control_b6H",
-    "StackingGeometry.control_h6H"
+    "StackingGeometry.control_h6H",
+    "StackingGeometry.cells_inter_subset",
+    "StackingGeometry.cellsTouch_iff_shareFace",
+    "StackingGeometry.neighbour_rule_face",
+    "StackingGeometry.face_of_bond",
+    "StackingGeometry.control_face_self",
+    "StackingGeometry.control_face_line"
   ],
   "definition_names": [],
   "permitted_axioms": [

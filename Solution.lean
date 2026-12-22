@@ -9,6 +9,7 @@ public import CellTouch
 public import NeighbourRule.Rule
 public import HaggAllAtoms
 public import CellContactClosed
+public import CellFace
 
 @[expose] public section
 

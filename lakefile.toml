@@ -1,6 +1,6 @@
 name = "PolytypeRules"
 version = "0.1.0"
-defaultTargets = ["HaggSum", "HaggOEIS", "CellContact", "CellContactLaw", "StackingGeometry", "CellTouch", "NeighbourRule", "HaggAllAtoms", "CellContactClosed", "Challenge", "Solution"]
+defaultTargets = ["HaggSum", "HaggOEIS", "CellContact", "CellContactLaw", "StackingGeometry", "CellTouch", "NeighbourRule", "HaggAllAtoms", "CellContactClosed", "CellFace", "Challenge", "Solution"]
 
 [[require]]
 name = "mathlib"
@@ -35,6 +35,9 @@ name = "HaggAllAtoms"
 [[lean_lib]]
 name = "CellContactClosed"
 globs = ["CellContactClosed", "CellContactClosed.+"]
+
+[[lean_lib]]
+name = "CellFace"
 
 [[lean_lib]]
 name = "Challenge"
