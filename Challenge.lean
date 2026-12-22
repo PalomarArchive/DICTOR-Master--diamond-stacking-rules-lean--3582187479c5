@@ -8,7 +8,8 @@ public import Mathlib
 # The Hägg sum rule, the neighbour rule and the cell-contact rule for the c/h stackings (statements)
 
 Statement surface: definitions and theorem statements only, every proof `sorry`; the proofs are in `Solution.lean` (the library
-modules `HaggSum`, `CellContact`, `CellContactLaw`, `StackingGeometry`, `CellTouch`, `NeighbourRule`, `HaggAllAtoms`). The definitions are
+modules `HaggSum`, `CellContact`, `CellContactLaw`, `StackingGeometry`, `CellTouch`, `NeighbourRule`, `HaggAllAtoms`,
+`CellContactClosed`). The definitions are
 copied unchanged from the library, in the same namespaces (`ShellLayer` and `seen`: from `Solution.lean`).
 
 With Claude (Anthropic).
@@ -336,3 +337,159 @@ theorem control_no_sign_change : ¬ ∀ s t S T : ℤ → ℤ, IsWord s → IsWo
   sorry
 
 end HaggAllAtoms
+
+namespace CellContact
+
+/-! ## The cell-contact sequences of 3C, 2H, 4H and 6H in closed form
+
+The Hägg signs of four periodic stackings and the closed forms. Bilayer `k` has its lower atoms in layer `2k` and its upper
+atoms in layer `2k + 1`; in 4H the bilayers with `k` odd are the h bilayers, in 6H those with `k ≡ 2 (mod 3)`. -/
+
+/-- The Hägg signs of cubic diamond (3C): every sign `+`. -/
+def e3C : ℤ → Bool := fun _ => true
+
+/-- The Hägg signs of lonsdaleite (2H): `+` and `−` in turn. -/
+def e2H : ℤ → Bool := fun k => decide (k % 2 = 0)
+
+/-- The Hägg signs of 4H. -/
+def e4H : ℤ → Bool := fun k => decide ((k + 1) % 4 < 2)
+
+/-- The Hägg signs of 6H. -/
+def e6H : ℤ → Bool := fun k => decide ((k + 1) % 6 < 3)
+
+/-- The closed form of the cell-contact sequence of the atoms of the h bilayers of 4H, times 4: a quadratic in the distance `n` for each residue of `n` modulo 4. -/
+def form_hex4H (n : ℕ) : ℤ :=
+    if n % 4 = 0 then 63 * (n : ℤ) ^ 2 + (-30) * (n : ℤ) + 20
+    else if n % 4 = 1 then 63 * (n : ℤ) ^ 2 + (-30) * (n : ℤ) + 19
+    else if n % 4 = 2 then 63 * (n : ℤ) ^ 2 + (-30) * (n : ℤ) + 12
+    else 63 * (n : ℤ) ^ 2 + (-30) * (n : ℤ) + 19
+
+/-- The closed form of the cell-contact sequence of the atoms of the c bilayers of 4H, times 4: a quadratic in the distance `n` for each residue of `n` modulo 4. -/
+def form_cub4H (n : ℕ) : ℤ :=
+    if n % 4 = 0 then 63 * (n : ℤ) ^ 2 + (-30) * (n : ℤ) + 20
+    else if n % 4 = 1 then 63 * (n : ℤ) ^ 2 + (-30) * (n : ℤ) + 23
+    else if n % 4 = 2 then 63 * (n : ℤ) ^ 2 + (-30) * (n : ℤ) + 20
+    else 63 * (n : ℤ) ^ 2 + (-30) * (n : ℤ) + 23
+
+/-- The closed form of the cell-contact sequence of 6H, lower atoms of the first c bilayer and upper atoms of the second, times 3: a quadratic in the distance `n` for each residue of `n` modulo 6. -/
+def form_a6H (n : ℕ) : ℤ :=
+    if n % 6 = 0 then 52 * (n : ℤ) ^ 2 + (-24) * (n : ℤ) + 15
+    else if n % 6 = 1 then 52 * (n : ℤ) ^ 2 + (-26) * (n : ℤ) + 16
+    else if n % 6 = 2 then 52 * (n : ℤ) ^ 2 + (-22) * (n : ℤ) + 10
+    else if n % 6 = 3 then 52 * (n : ℤ) ^ 2 + (-24) * (n : ℤ) + 9
+    else if n % 6 = 4 then 52 * (n : ℤ) ^ 2 + (-26) * (n : ℤ) + 13
+    else 52 * (n : ℤ) ^ 2 + (-22) * (n : ℤ) + 13
+
+/-- The closed form of the cell-contact sequence of 6H, upper atoms of the first c bilayer and lower atoms of the second, times 3: a quadratic in the distance `n` for each residue of `n` modulo 6. -/
+def form_b6H (n : ℕ) : ℤ :=
+    if n % 6 = 0 then 52 * (n : ℤ) ^ 2 + (-24) * (n : ℤ) + 15
+    else if n % 6 = 1 then 52 * (n : ℤ) ^ 2 + (-20) * (n : ℤ) + 16
+    else if n % 6 = 2 then 52 * (n : ℤ) ^ 2 + (-28) * (n : ℤ) + 22
+    else if n % 6 = 3 then 52 * (n : ℤ) ^ 2 + (-24) * (n : ℤ) + 15
+    else if n % 6 = 4 then 52 * (n : ℤ) ^ 2 + (-20) * (n : ℤ) + 16
+    else 52 * (n : ℤ) ^ 2 + (-28) * (n : ℤ) + 22
+
+/-- The closed form of the cell-contact sequence of the atoms of the h bilayers of 6H, times 3: a quadratic in the distance `n` for each residue of `n` modulo 6. -/
+def form_h6H (n : ℕ) : ℤ :=
+    if n % 6 = 0 then 52 * (n : ℤ) ^ 2 + (-24) * (n : ℤ) + 15
+    else if n % 6 = 1 then 52 * (n : ℤ) ^ 2 + (-26) * (n : ℤ) + 13
+    else if n % 6 = 2 then 52 * (n : ℤ) ^ 2 + (-22) * (n : ℤ) + 1
+    else if n % 6 = 3 then 52 * (n : ℤ) ^ 2 + (-24) * (n : ℤ) + (-3)
+    else if n % 6 = 4 then 52 * (n : ℤ) ^ 2 + (-26) * (n : ℤ) + 4
+    else 52 * (n : ℤ) ^ 2 + (-22) * (n : ℤ) + 10
+
+end CellContact
+
+namespace StackingGeometry
+
+open CellContact
+
+/-- **Cubic diamond**: from every atom, `20 n² − 10 n + 6` atoms at distance `n ≥ 1` from cell to touching cell. -/
+theorem touch_count_3C {a0 : ℤ × ℤ × ℤ} (ha0 : IsAtom e3C a0) (n : ℕ) :
+    ((TouchBall e3C a0 (n + 1) \ TouchBall e3C a0 n).ncard : ℤ) = 20 * ((n : ℤ) + 1) ^ 2 - 10 * ((n : ℤ) + 1) + 6 := by
+  sorry
+
+/-- **Lonsdaleite**: from every atom, `12 n² − 6 n + 5` atoms at distance `n ≥ 1` from cell to touching cell. -/
+theorem touch_count_2H {a0 : ℤ × ℤ × ℤ} (ha0 : IsAtom e2H a0) (n : ℕ) :
+    ((TouchBall e2H a0 (n + 1) \ TouchBall e2H a0 n).ncard : ℤ) = 12 * ((n : ℤ) + 1) ^ 2 - 6 * ((n : ℤ) + 1) + 5 := by
+  sorry
+
+/-- Control: with the constant `7` the formula of cubic diamond is false. -/
+theorem control_3C {a0 : ℤ × ℤ × ℤ} (ha0 : IsAtom e3C a0) :
+    ¬ ∀ n : ℕ, ((TouchBall e3C a0 (n + 1) \ TouchBall e3C a0 n).ncard : ℤ) =
+      20 * ((n : ℤ) + 1) ^ 2 - 10 * ((n : ℤ) + 1) + 7 := by
+  sorry
+
+/-- Control: with the constant `6` the formula of lonsdaleite is false. -/
+theorem control_2H {a0 : ℤ × ℤ × ℤ} (ha0 : IsAtom e2H a0) :
+    ¬ ∀ n : ℕ, ((TouchBall e2H a0 (n + 1) \ TouchBall e2H a0 n).ncard : ℤ) =
+      12 * ((n : ℤ) + 1) ^ 2 - 6 * ((n : ℤ) + 1) + 6 := by
+  sorry
+
+/-- The atom itself is the one atom at distance `0`. -/
+theorem touch_count_zero (e : ℤ → Bool) {a0 : ℤ × ℤ × ℤ} (ha0 : IsAtom e a0) : (TouchBall e a0 0).ncard = 1 := by
+  sorry
+
+/-- **4H, atoms of the h bilayers** (layers `≡ 2, 3 (mod 4)`): `4 a(n) = 63 n² − 30 n + c`, `c = 20, 19, 12, 19` for
+`n ≡ 0, 1, 2, 3 (mod 4)`, at every distance `n ≥ 1` from cell to touching cell. -/
+theorem touch_count_hex4H {a0 : ℤ × ℤ × ℤ} (ha0 : IsAtom e4H a0) (h : a0.1 % 4 = 2 ∨ a0.1 % 4 = 3) (n : ℕ) :
+    4 * ((TouchBall e4H a0 (n + 1) \ TouchBall e4H a0 n).ncard : ℤ) = form_hex4H (n + 1) := by
+  sorry
+
+/-- **4H, atoms of the c bilayers** (layers `≡ 0, 1 (mod 4)`): `4 a(n) = 63 n² − 30 n + c`, `c = 20` for `n` even and `23`
+for `n` odd, at every distance `n ≥ 1`. -/
+theorem touch_count_cub4H {a0 : ℤ × ℤ × ℤ} (ha0 : IsAtom e4H a0) (h : a0.1 % 4 = 0 ∨ a0.1 % 4 = 1) (n : ℕ) :
+    4 * ((TouchBall e4H a0 (n + 1) \ TouchBall e4H a0 n).ncard : ℤ) = form_cub4H (n + 1) := by
+  sorry
+
+/-- **6H, lower atoms of the first c bilayer and upper atoms of the second** (layers `≡ 0, 3 (mod 6)`): `3 a(n)` is the
+quadratic `form_a6H n`, at every distance `n ≥ 1`. -/
+theorem touch_count_a6H {a0 : ℤ × ℤ × ℤ} (ha0 : IsAtom e6H a0) (h : a0.1 % 6 = 0 ∨ a0.1 % 6 = 3) (n : ℕ) :
+    3 * ((TouchBall e6H a0 (n + 1) \ TouchBall e6H a0 n).ncard : ℤ) = form_a6H (n + 1) := by
+  sorry
+
+/-- **6H, upper atoms of the first c bilayer and lower atoms of the second** (layers `≡ 1, 2 (mod 6)`): `3 a(n)` is the
+quadratic `form_b6H n`, at every distance `n ≥ 1`. -/
+theorem touch_count_b6H {a0 : ℤ × ℤ × ℤ} (ha0 : IsAtom e6H a0) (h : a0.1 % 6 = 1 ∨ a0.1 % 6 = 2) (n : ℕ) :
+    3 * ((TouchBall e6H a0 (n + 1) \ TouchBall e6H a0 n).ncard : ℤ) = form_b6H (n + 1) := by
+  sorry
+
+/-- **6H, atoms of the h bilayers** (layers `≡ 4, 5 (mod 6)`): `3 a(n)` is the quadratic `form_h6H n`, at every distance
+`n ≥ 6` (stated at `n + 1`, `n ≥ 5`). -/
+theorem touch_count_h6H {a0 : ℤ × ℤ × ℤ} (ha0 : IsAtom e6H a0) (h : a0.1 % 6 = 4 ∨ a0.1 % 6 = 5) (n : ℕ) (hn : 5 ≤ n) :
+    3 * ((TouchBall e6H a0 (n + 1) \ TouchBall e6H a0 n).ncard : ℤ) = form_h6H (n + 1) := by
+  sorry
+
+/-- 6H, atoms of the h bilayers: the counts at the distances `1` to `5`. -/
+theorem touch_start_h6H {a0 : ℤ × ℤ × ℤ} (ha0 : IsAtom e6H a0) (h : a0.1 % 6 = 4 ∨ a0.1 % 6 = 5) :
+    (TouchBall e6H a0 1 \ TouchBall e6H a0 0).ncard = 13 ∧ (TouchBall e6H a0 2 \ TouchBall e6H a0 1).ncard = 54 ∧
+    (TouchBall e6H a0 3 \ TouchBall e6H a0 2).ncard = 130 ∧ (TouchBall e6H a0 4 \ TouchBall e6H a0 3).ncard = 245 ∧
+    (TouchBall e6H a0 5 \ TouchBall e6H a0 4).ncard = 401 := by
+  sorry
+
+/-- Control: the atoms of the h bilayers of 4H do not have the form of the atoms of the c bilayers. -/
+theorem control_hex4H {a0 : ℤ × ℤ × ℤ} (ha0 : IsAtom e4H a0) (h : a0.1 % 4 = 2 ∨ a0.1 % 4 = 3) :
+    ¬ ∀ n : ℕ, 4 * ((TouchBall e4H a0 (n + 1) \ TouchBall e4H a0 n).ncard : ℤ) = form_cub4H (n + 1) := by
+  sorry
+
+/-- Control: the atoms of the c bilayers of 4H do not have the form of the atoms of the h bilayers. -/
+theorem control_cub4H {a0 : ℤ × ℤ × ℤ} (ha0 : IsAtom e4H a0) (h : a0.1 % 4 = 0 ∨ a0.1 % 4 = 1) :
+    ¬ ∀ n : ℕ, 4 * ((TouchBall e4H a0 (n + 1) \ TouchBall e4H a0 n).ncard : ℤ) = form_hex4H (n + 1) := by
+  sorry
+
+/-- Control: the first kind of atoms of 6H does not have the form of the second. -/
+theorem control_a6H {a0 : ℤ × ℤ × ℤ} (ha0 : IsAtom e6H a0) (h : a0.1 % 6 = 0 ∨ a0.1 % 6 = 3) :
+    ¬ ∀ n : ℕ, 3 * ((TouchBall e6H a0 (n + 1) \ TouchBall e6H a0 n).ncard : ℤ) = form_b6H (n + 1) := by
+  sorry
+
+/-- Control: the second kind of atoms of 6H does not have the form of the first. -/
+theorem control_b6H {a0 : ℤ × ℤ × ℤ} (ha0 : IsAtom e6H a0) (h : a0.1 % 6 = 1 ∨ a0.1 % 6 = 2) :
+    ¬ ∀ n : ℕ, 3 * ((TouchBall e6H a0 (n + 1) \ TouchBall e6H a0 n).ncard : ℤ) = form_a6H (n + 1) := by
+  sorry
+
+/-- Control: the atoms of the h bilayers of 6H do not have the form of the first kind, also from distance 6 on. -/
+theorem control_h6H {a0 : ℤ × ℤ × ℤ} (ha0 : IsAtom e6H a0) (h : a0.1 % 6 = 4 ∨ a0.1 % 6 = 5) :
+    ¬ ∀ n : ℕ, 5 ≤ n → 3 * ((TouchBall e6H a0 (n + 1) \ TouchBall e6H a0 n).ncard : ℤ) = form_a6H (n + 1) := by
+  sorry
+
+end StackingGeometry

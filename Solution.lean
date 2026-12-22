@@ -8,6 +8,7 @@ public import StackingGeometry
 public import CellTouch
 public import NeighbourRule.Rule
 public import HaggAllAtoms
+public import CellContactClosed
 
 @[expose] public section
 

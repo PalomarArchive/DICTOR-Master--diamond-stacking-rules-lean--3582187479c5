@@ -33,6 +33,16 @@ Its atoms are explicit points of space (`StackingGeometry.pos`); two different a
   up-sums `|S(i+k) − S(i)|` and down-sums `|S(i) − S(i−k)|`. If two stackings, of any periods, have the same set of these
   sequences over all their atoms, then one word is the other shifted, possibly turned over, possibly with every sign changed.
   The control `control_no_sign_change` shows that the sign change cannot be dropped: `+++…` and `−−−…` have the same data.
+* **The cell-contact sequences of 3C, 2H, 4H and 6H in closed form** (`touch_count_3C`, `touch_count_2H`, `touch_count_hex4H`,
+  `touch_count_cub4H`, `touch_count_a6H`, `touch_count_b6H`, `touch_count_h6H`, `touch_start_h6H`, `touch_count_zero`). The number
+  `a(n)` of atoms at distance exactly `n` from cell to touching cell of an atom (`a(0) = 1`): cubic diamond `20n² − 10n + 6`
+  (the form the paper states as checked for `1 ≤ n ≤ 200` and not proved there); lonsdaleite `12n² − 6n + 5`; 4H, atoms of the
+  h bilayers `4a(n) = 63n² − 30n + c`, `c = 20, 19, 12, 19` for `n ≡ 0, 1, 2, 3 (mod 4)`, atoms of the c bilayers the same with
+  `c = 20` (`n` even), `23` (`n` odd); 6H, three kinds of atoms, `3a(n)` a quadratic on each residue class modulo 6 (`form_a6H`,
+  `form_b6H`, `form_h6H`), all for every `n ≥ 1`, except the atoms of the h bilayers of 6H, where the form holds for `n ≥ 6`
+  and the counts at the distances 1 to 5 are 13, 54, 130, 245, 401. Controls: `control_3C`, `control_2H` (another constant
+  fails), `control_hex4H`, `control_cub4H`, `control_a6H`, `control_b6H`, `control_h6H` (the form of another kind of atom of
+  the same stacking fails).
 
 ## Correspondence with the paper
 
@@ -45,6 +55,7 @@ Its atoms are explicit points of space (`StackingGeometry.pos`); two different a
 | Theorem 3 | `StackingGeometry.neighbour_rule` |
 | Theorem 4 | `CellContact.three_sigma_layer`, `StackingGeometry.touch_ball_all` |
 | Last line (all atoms' sequences) | `HaggAllAtoms.atoms_fix_polytype`, `control_no_sign_change` |
+| Section 6 (cross-checks), cell contacts of cubic diamond (20n² − 10n + 6), and the same for 2H, 4H, 6H | `StackingGeometry.touch_count_3C`, `touch_count_2H`, `touch_count_hex4H`, `touch_count_cub4H`, `touch_count_a6H`, `touch_count_b6H`, `touch_count_h6H`, `touch_start_h6H`, `touch_count_zero`, and the seven `control_*` |
 
 Not among the compared statements: the numbers of neighbours (16, 14, 13 or 11) and their dependence on three letters in Theorem 3 (not stated in Lean; they are read off the constructors of `Bond`); the summed count of Theorem 4 over the layers (in the library: `CellContact.ball_count`, `count_succ`, `StackingGeometry.touch_count_all`); Corollary 2 and the A401417 statements (in the library: `HaggOEIS`); Proposition 5 (in the library: `CellContact.ball_total`, `count_eq_of_sums`). Open, as in Section 5 of the paper: the exact condition, in the letters of the stackings, for two cell-contact sequences to coincide; in the arrival sums it is `CellContact.count_eq_iff` (library, not compared).
 
@@ -60,14 +71,14 @@ Farkas refutations on at most three places, checked by `norm_num` and `linarith`
 sequences of all atoms fix the stacking: a component is chosen from the data alone, one that never returns to 0 or one that
 reaches the largest value of all the data; such a component never changes sign, so its differences read off the word; the
 running sum drifts (some atom never returns to 0) or is bounded (an atom at a lowest or highest point reaches the range),
-so such a component exists; two readings of one component are then joined by periodicity). `Challenge.lean` copies the
-library definitions unchanged in the same namespaces; `Solution.lean` imports the library (with `HaggAllAtoms`) and adds `ShellLayer`, `seen`, the
+so such a component exists; two readings of one component are then joined by periodicity), `CellContactClosed` (the closed forms: the step of the table of arrival steps and costs commutes with adding constants (`next_shift`), so for a periodic word the table is periodic up to added constants (`run_periodic`); the layers first reached at each step, their costs and Hägg sums are then explicit, and `CellContactLaw.four_count_succ` gives the count as a quadratic on each residue class; cubic diamond and lonsdaleite are written by hand in `CellContactClosed/Base.lean`; for 4H and 6H the tables and layer lists were found by a script and written out as Lean text in `CellContactClosed/H4.lean`, `H6a.lean`, `H6b.lean`, `H6h.lean`, where `omega`, `ring` and `rfl` check every line). `Challenge.lean` copies the
+library definitions unchanged in the same namespaces; `Solution.lean` imports the library (with `HaggAllAtoms` and `CellContactClosed`) and adds `ShellLayer`, `seen`, the
 three `layer_*` theorems, the `*_any` theorems (renumbering the bilayers, `total_shift`) and `touch_ball_all`.
 
 ## Checking
 
 `lake build`, then `scripts/verify-comparator.sh` (Lean's kernel and the toolchain's independent kernels NanoDa and con-ron).
-Axioms: `propext`, `Classical.choice`, `Quot.sound` only; no `sorry` or `native_decide` in any module; no `decide` in the proofs of the compared theorems (the modules imported by `Solution.lean`). `HaggOEIS`, which `Solution.lean` does not import, uses the kernel tactic `decide` on five closed finite statements.
+Axioms: `propext`, `Classical.choice`, `Quot.sound` only; no `sorry` or `native_decide` in any module; no `decide` in the proofs of the compared theorems (the modules imported by `Solution.lean`), except in `CellContactClosed/H4.lean`, `H6a.lean`, `H6b.lean`, `H6h.lean`, where the kernel tactic `decide` checks the first rows of the tables (closed finite statements). `HaggOEIS`, which `Solution.lean` does not import, uses the kernel tactic `decide` on five closed finite statements.
 
 Submission, when the author decides: <https://submit.palomar-registry.org/>.
 
